@@ -87,11 +87,12 @@ Acceptance: the private bucket's access behavior, encryption, versioning/lifecyc
 3. Configure selected alarms for meaningful conditions, and learn notification delivery where approved.
 4. Introduce CloudWatch Logs and the CloudWatch Agent when guest OS memory, filesystem, or application log visibility is required.
 5. Distinguish standard EC2 metrics (such as CPU and network) from guest-level memory and disk metrics, which require an agent/custom metric path.
-6. Review CloudWatch pricing for metrics, alarms, dashboards, logs, retention, and notifications before enabling paid features.
+6. Configure Amazon SNS as the notification destination for selected CloudWatch alarms; confirm the email subscription and test delivery where approved.
+7. Review CloudWatch and SNS pricing for metrics, alarms, dashboards, logs, retention, and notifications before enabling paid features.
 
-Acceptance: dashboard values are understood, alarm behavior is tested, and monitoring gaps/costs are documented.
+Acceptance: dashboard values are understood, alarm behavior and SNS delivery are tested, and monitoring gaps/costs are documented.
 
-### Stage 4 — Expand to a second application node and add ALB
+### Stage 5 — Expand to a second application node and add ALB
 1. Add the required application subnet in a second AZ and place the second application node there.
 2. Add a second public subnet in another AZ for the internet-facing ALB; associate it with a public route table.
 3. Create an ALB, target group, listener, and health check after pricing review and explicit approval.

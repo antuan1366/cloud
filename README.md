@@ -28,8 +28,8 @@ This is technical assessment and audit-readiness training. It does not authorize
 - Do not assume promotional credits cover every service.
 - The previous learning exercise deployed a Terraform-managed EC2 web server. Its current running state and all related resources must be inspected in the AWS Console before adding new resources.
 
-## Six-day plan
-See [.ai/IMPLEMENTATION_PLAN_6_DAYS.md](.ai/IMPLEMENTATION_PLAN_6_DAYS.md) for architecture, subnet zones, day-by-day tasks, acceptance criteria, cost guardrails, and cleanup.
+## Active learning roadmap
+See [.ai/LEARNING_ROADMAP.md](.ai/LEARNING_ROADMAP.md) for the current staged ShopSphere learning sequence, verified completed labs, upcoming RDS and CloudWatch work, second application node and ALB, AWS security review, and later engineering modules. The older [.ai/IMPLEMENTATION_PLAN_6_DAYS.md](.ai/IMPLEMENTATION_PLAN_6_DAYS.md) is retained as historical planning context; its fixed sequence and proposed architecture are not the active step-by-step roadmap.
 
 ## Documentation
 - .ai/START_HERE.md — handoff instructions.

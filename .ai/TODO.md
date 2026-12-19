@@ -1,3 +1,5 @@
+> **Active sequence:** Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere learning order. The older P1–P8 backlog below is historical context and may contain superseded architecture/timing. Do not follow it where it conflicts with the active roadmap or the user's latest decisions.
+
 # Task Backlog
 
 Status: [ ] not started, [~] in progress, [x] verified complete, [!] blocked. Mark complete only when acceptance criteria are met.

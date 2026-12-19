@@ -3,8 +3,8 @@
 ## Read in this order
 1. README.md
 2. .ai/STATE.md — authoritative current state.
-3. .ai/IMPLEMENTATION_PLAN_6_DAYS.md — current architecture and six-day sequence.
-4. .ai/TODO.md — next actions and acceptance criteria.
+3. .ai/LEARNING_ROADMAP.md — authoritative current learning sequence and completed/planned stages.
+4. .ai/STATE.md and .ai/TODO.md — current verified state, next actions, and acceptance criteria.
 5. .ai/PROJECT.md
 6. Relevant technical docs: ARCHITECTURE, DECISIONS, COST_AND_CLEANUP, SECURITY, RUNBOOK.
 7. .ai/SESSION.md — latest handoff and exact next action.

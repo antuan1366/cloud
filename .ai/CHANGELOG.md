@@ -1,3 +1,11 @@
+## 2026-12-19 — Consolidated active AWS learning roadmap
+- Added .ai/LEARNING_ROADMAP.md with verified Labs 1–5, the next ShopSphere application deployment, private Single-AZ RDS, CloudWatch monitoring, second application node and ALB, and a later AWS security review.
+- Added follow-on modules for S3, WAF, CloudTrail/cloud auditing, Windows Server, Terraform, Ansible, containers, serverless, reliability, advanced networking, FinOps, and AI-assisted operations.
+- Clarified that the current custom VPC has one public subnet and two private DB subnets; no application EC2 or RDS has yet been launched in it.
+- Updated README, START_HERE, STATE, and SESSION to use the new roadmap as the active sequence and distinguish it from the older six-day proposal.
+- Reaffirmed the user's decision to prioritize AWS learning and defer detailed host hardening.
+- No AWS resources were created, changed, or deleted.
+
 # Changelog
 
 ## 2026-11-04 — Added cloud infrastructure auditing curriculum

@@ -20,7 +20,7 @@ See [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md). Current sequence:
 10. Then: structured AWS security review and selected improvements.
 
 ## Later learning modules
-S3 and storage, AWS WAF, CloudTrail and cloud auditing, Windows Server/Microsoft Remote Desktop Services, Terraform, Ansible, deeper Git workflows, ECS/ECR and later EKS, serverless integrations, high availability/disaster recovery, advanced networking, enterprise/multi-account architecture, FinOps, and AI-assisted operations. Introduce them progressively when they solve a real learning requirement.
+S3 and storage (including an optional static website exercise), AWS WAF, CloudTrail and cloud auditing, Windows Server/Microsoft Remote Desktop Services, Terraform, Ansible, deeper Git workflows, ECS/ECR and later EKS, Lambda and event-driven integrations (S3/EventBridge/SNS, then API Gateway/SQS/Step Functions as justified), high availability/disaster recovery, advanced networking, enterprise/multi-account architecture, FinOps, and AI-assisted operations. Introduce them progressively when they solve a real learning requirement.
 
 ## Current AWS environment — user-reported / previously verified during labs
 - Region: eu-north-1 (Stockholm).

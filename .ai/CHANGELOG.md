@@ -6,6 +6,16 @@
 - Reaffirmed the user's decision to prioritize AWS learning and defer detailed host hardening.
 - No AWS resources were created, changed, or deleted.
 
+
+
+## 2026-12-19 — Expanded ShopSphere roadmap with S3, SNS, and Lambda
+- Added a dedicated S3 storage stage before monitoring, covering private access, encryption, versioning, lifecycle, and object recovery.
+- Clarified that CloudWatch Dashboards visualize AWS metrics; S3 can host static dashboard files or store exported data but does not itself provide CloudWatch metric dashboards.
+- Added SNS email notifications to the CloudWatch alarm stage.
+- Added a later Lambda/event-driven learning module using S3 events or EventBridge schedules, with optional SNS notification; API Gateway, SQS, and Step Functions remain requirement-driven follow-ons.
+- Preserved the agreed order: first app node, Single-AZ RDS, S3, CloudWatch/SNS, second app node and ALB, then AWS security review.
+- No AWS resources were created, modified, or deleted.
+
 # Changelog
 
 ## 2026-11-04 — Added cloud infrastructure auditing curriculum

@@ -1,144 +1,139 @@
 # AWS Learning Roadmap — ShopSphere
 
-Last updated: 2026-12-19  
-Status: Active learning roadmap. Completed work and planned work are separated below. This roadmap supersedes the old fixed six-day sequence for the current hands-on learning track.
+Last updated: 2026-12-25
+Status: Active, evolving hands-on curriculum. This roadmap separates verified implementation, partially completed work, and future scenarios. It supersedes the stale fixed six-day sequence and earlier assumptions that the custom-VPC environment had not yet been deployed.
 
-## Learning approach
+## Learning principles
 
-- Build understanding through the AWS Management Console first; use the terminal inside EC2 where needed.
-- Progress one manageable step at a time. The learner performs the actions and confirms results before the next major step.
-- Introduce each AWS service to solve a clear requirement, not just to increase the service count.
-- Review security, reliability, cost, validation, troubleshooting, and cleanup throughout the labs.
-- Do not create potentially billable resources without explaining charges, dependencies, idle/stopped costs, and cleanup, then receiving explicit approval.
-- Keep GitHub documentation aligned with verified implementation. Never commit credentials, private keys, database passwords, tokens, or sensitive logs.
+- Use the AWS Management Console first for infrastructure in the current learning iteration; use commands on EC2 for OS/application work and validation.
+- Teach one manageable step at a time. The learner performs actions and shares evidence before the next step.
+- Do not create, modify, or delete AWS resources without explicit authorization.
+- Before potentially billable actions, explain cost drivers, idle/stopped charges, dependencies, risks, and cleanup; obtain explicit approval.
+- Teach the reason for each component, traffic/data flow, alternatives, trade-offs, security, validation, troubleshooting, and operational limitations.
+- Keep ShopSphere as the continuous business scenario. Do not add services just to increase the service count.
+- Persian for instruction and discussion; English for AWS terms, commands, code, and repository documentation.
+- Keep documentation aligned with verified or clearly identified user-reported state. Never commit secrets, private keys, passwords, tokens, or sensitive logs.
+- The course is flexible in length. The scenario catalogue is a long-term plan, not a promise to deploy every service or a fixed schedule.
 
-## Part 1 — Completed learning and implementation
+## Part 1 — Current ShopSphere implementation
 
-### Lab 1 — First public web server
-- Launched an Ubuntu EC2 instance in the default VPC in eu-north-1.
-- Connected using EC2 Instance Connect.
-- Installed Apache on the host and verified local and public HTTP access.
-- Learned the basic relationship between EC2, public IPv4, Security Groups, subnet routing, and an Internet Gateway.
+Region: `eu-north-1` (Europe/Stockholm).
 
-### Lab 2 — Docker fundamentals
-- Installed Docker Engine, Compose, and Buildx on the existing EC2 host.
-- Ran the hello-world image and an Apache httpd container.
-- Published the container on loopback port 8080 and tested it locally.
-- Compared a host-based web service with a containerized service.
+### Completed and demonstrated
 
-### Lab 3 — ShopSphere static website
-- Created the ShopSphere storefront and committed the source to GitHub.
-- Deployed the static site to the EC2 host's Apache web root.
-- Verified HTTP 200 and public website access.
-- Current site is a demonstration frontend: no backend, database, real checkout, payment processing, or customer-data storage.
+1. **Initial EC2 web server:** Ubuntu EC2, Apache, public HTTP access, and basic Security Group / route / Internet Gateway behavior.
+2. **Docker fundamentals:** Docker installation and container execution; compared host-based and containerized web services.
+3. **ShopSphere frontend:** static storefront deployed and served; this is not a production e-commerce backend and has no real checkout or payment processing.
+4. **EC2 security baseline review — partial:** inspected instance exposure, Security Groups, NACLs, IAM role, storage and host settings. Deeper OS hardening remains deferred.
+5. **Custom VPC foundations:** `shopsphere-vpc` (`10.20.0.0/16`), public and private DB subnets, Internet Gateway, route tables, NACLs, Security Groups, and SSM instance role.
+6. **Private RDS PostgreSQL:** DB subnet group across two AZs; Single-AZ `db.t3.micro` instance, private access, EC2-to-RDS connectivity, TLS verification, dedicated application DB user/schema/table, and sample data. The static website is not yet connected to a backend that uses this database.
+7. **Private S3 bucket:** `shopsphere-storage-123564`, Block Public Access enabled, ACLs disabled, SSE-S3 default encryption, and a test object upload/retrieval. IAM-based EC2 access and recovery/versioning exercises remain future work.
+8. **CloudWatch and SNS:** `ShopSphere-Monitoring` dashboard, EC2 high-CPU alarm, SNS topic/email subscription, and alarm action configured. Actual email delivery on a real alarm transition has not yet been proven. The dashboard includes EC2 CPU, RDS connections, and RDS free storage.
+9. **Second application node and ALB:** two EC2 application targets in separate AZs behind an internet-facing ALB; target health and traffic to both targets were tested. A controlled unhealthy-target exercise was performed. Both targets were later verified Healthy. This is a two-target active/active target group, not a guarantee of exactly 50/50 distribution or full application/database HA.
+10. **HTTPS and redirect:** HTTPS listener on ALB using an imported self-signed certificate; HTTP listener redirects to HTTPS with HTTP 301. HTTPS encryption and redirect were tested. Browsers do not trust the self-signed certificate. ALB-to-target traffic remains HTTP, so encryption is not end-to-end.
 
-### Lab 4 — EC2 security baseline review (partial)
-- Inspected Security Group rules, NACL, instance role, EBS encryption state, listening ports, UFW state, package updates, and unattended upgrades.
-- Deferred deeper OS hardening, SSH changes, UFW configuration, EBS encryption migration, and advanced NACL restrictions so the course can prioritize AWS engineering.
+### Current architecture and known limitations
 
-### Lab 5 — Custom VPC and network foundations
-- Created `shopsphere-vpc` with CIDR `10.20.0.0/16` in eu-north-1.
-- Created public subnet `shopsphere-public-a` (`10.20.1.0/24`, eu-north-1a).
-- Created private database subnets `shopsphere-db-private-a` (`10.20.21.0/24`, eu-north-1a) and `shopsphere-db-private-b` (`10.20.22.0/24`, eu-north-1b).
-- Attached `shopsphere-igw`; configured public and private route tables and subnet associations.
-- Created public and private NACLs, `shopsphere-web-sg`, and `shopsphere-db-sg`.
-- Created EC2 role `shopsphere-ec2-ssm-role` with `AmazonSSMManagedInstanceCore`.
-- No EC2 application instance or RDS database has yet been launched in this new VPC. No NAT Gateway has been created.
+- VPC: `shopsphere-vpc`, CIDR `10.20.0.0/16`.
+- Public subnets: `shopsphere-public-a` (`10.20.1.0/24`, eu-north-1a) and `shopsphere-b` (`10.20.2.0/24`, eu-north-1b).
+- Private DB subnets: `shopsphere-db-private-a` (`10.20.21.0/24`) and `shopsphere-db-private-b` (`10.20.22.0/24`).
+- Two Ubuntu EC2 application nodes run the ShopSphere Docker/Nginx container and are registered in target group `shopsphere-tg`.
+- ALB listeners: HTTP:80 redirects to HTTPS:443; HTTPS:443 forwards to `shopsphere-tg`.
+- RDS PostgreSQL is private and Single-AZ. The database subnet group spans two AZs; that does not make the database Multi-AZ.
+- S3 bucket is private; no EC2-to-S3 IAM integration has been implemented yet.
+- EC2 instances use `shopsphere-ec2-ssm-role` with `AmazonSSMManagedInstanceCore`. No NAT Gateway or SSM VPC endpoints are deployed.
+- Application instances are currently in public subnets as a transitional learning design. The ALB is the intended public entry point; app inbound HTTP is restricted to the ALB security group. SSM administration works.
+- The ALB continues to incur charges while provisioned, even when application traffic is low. RDS, EC2/EBS, public IPv4, CloudWatch, snapshots, and future storage/backup services may also incur ongoing charges.
+- Do not infer that the application uses RDS or S3 simply because the resources exist. No application backend/database integration has been demonstrated.
 
-## Part 2 — Immediate ShopSphere build sequence
+## Part 2 — Immediate next scenario
 
-The order below keeps the first application node simple, adds the database and storage foundations, then monitoring, and only then introduces a second application node and ALB. S3, SNS, and Lambda are included where they solve a concrete requirement; they are not prerequisites for publishing the first web server.
+### Scenario 11 — IAM Roles, Policies, and EC2-to-S3 access
 
-### Stage 1 — Deploy one application node in the custom VPC
-1. Launch one Ubuntu EC2 instance in `shopsphere-public-a`, using `shopsphere-web-sg` and the SSM instance role.
-2. Review the instance type, EBS, public IPv4, and expected cost before launch.
-3. Deploy the existing ShopSphere site/web service and validate access.
-4. Confirm administration and application traffic paths.
-5. Record the temporary limitation: this first node is directly reachable through its public entry point; the later ALB stage will change the public access pattern.
+**Business requirement:** ShopSphere application instances need to read and write only the S3 objects required by the application, without storing permanent AWS access keys on EC2.
 
-Acceptance: ShopSphere responds from the new VPC and the instance is manageable through the selected administration method.
+Learning objectives:
+- IAM identities, users, groups, roles, trust policies, and identity-based policies.
+- EC2 instance profiles and temporary credentials delivered through the instance role.
+- Least privilege, policy actions/resources, and policy evaluation basics.
+- Identity-based versus resource-based policies.
+- Safely grant a defined EC2 role access to a limited bucket prefix.
+- Verify allowed and denied S3 operations and troubleshoot `AccessDenied`.
+- Understand when an S3 Gateway VPC Endpoint is useful; do not create it automatically if current routing and cost/learning goals do not justify it.
 
-### Stage 2 — Add a private Amazon RDS database
-1. Create a DB subnet group using the two existing private DB subnets in separate AZs.
-2. Deploy one small PostgreSQL RDS instance with Single-AZ deployment, Public access disabled, and encryption enabled, subject to cost review and approval.
-3. Configure database ingress only from `shopsphere-web-sg` on TCP 5432.
-4. Create a dedicated least-privilege application database user.
-5. Connect the application to RDS and test both successful and denied access paths.
-6. Keep database credentials out of source code, GitHub, command history where practical, and logs.
+Acceptance: an authorized EC2 instance accesses only the intended S3 bucket/prefix through its IAM role; no long-lived access keys are stored on the instance; unauthorized operations fail and are explained.
 
-Important: the DB subnet group spans at least two AZs, but the database itself remains Single-AZ. This is not Multi-AZ database high availability. RDS subnet-group AZ coverage does not require enabling a standby database.
+Cost gate: IAM itself has no charge for the basic features in this lab. S3 requests/storage and any optional VPC endpoint or data transfer have cost considerations. Review the exact exercise and cleanup before changes.
 
-Acceptance: the application can reach the private database; public/unapproved database access is denied; database connectivity and limitations are documented.
+## Part 3 — Long-term scenario catalogue
 
-### Stage 3 — S3 storage and object lifecycle
-1. Create one private S3 bucket for a defined ShopSphere use case, such as static assets, sanitized exports, or backup exercises.
-2. Review Block Public Access, bucket policy, IAM access, default encryption, versioning, and lifecycle settings.
-3. Upload and retrieve a test object; validate that unauthorized/public access is denied.
-4. Learn the difference between S3 object storage, EBS block storage, EFS shared file storage, and RDS database storage.
-5. Optional follow-up: host a simple static dashboard/frontend from S3 to understand static website hosting. Keep the bucket private by default; if public website hosting is intentionally tested, explain the public-access implications and consider CloudFront with private S3 origin as the safer pattern.
+These are planned learning scenarios drawn from the repository's existing course scope, practice plans, and the evolving ShopSphere requirements. They are not 30 pre-existing, fully written lab documents. Their order may change when a real dependency or learner decision requires it.
 
-Important: S3 does not create CloudWatch metrics dashboards. S3 can store dashboard website files or exported data, but CloudWatch Dashboards visualize AWS metrics. A dynamic dashboard that reads live metrics needs an appropriate data/API integration.
+### Storage, backup, and recovery
 
-Acceptance: the private bucket's access behavior, encryption, versioning/lifecycle choice, and object recovery are tested and documented.
+12. **S3 Versioning and Object Recovery** — enable versioning, overwrite and delete test objects, inspect versions/delete markers, recover a prior version, and discuss lifecycle/retention. This is the first backup-and-restore exercise after IAM.
+13. **EBS Snapshot and EC2 Recovery** — snapshot a non-root test volume, create a replacement volume, attach and validate data; compare snapshot recovery with AMI-based instance recovery and discuss application consistency.
+14. **RDS Backup and Point-in-Time Recovery** — inspect automated backup retention, create a manual snapshot, restore to a separate DB instance, validate recovered records, and record achieved RPO/RTO. Restore creates a new DB instance and can incur additional charges.
+15. **Amazon EFS and NFS Shared Storage** — mount EFS from multiple EC2 instances, understand NFS and mount targets/security groups, test shared file access, and distinguish shared storage from backup.
+16. **AWS Backup Centralized Protection** — backup plans, backup vaults, recovery points, retention, supported-resource coverage, restore jobs, and evidence of restore testing. Compare native service backups with AWS Backup.
 
-### Stage 4 — CloudWatch monitoring and operational visibility, with SNS notifications
-1. Review the default EC2 metrics and RDS metrics.
-2. Create a practical dashboard for instance and database health.
-3. Configure selected alarms for meaningful conditions, and learn notification delivery where approved.
-4. Introduce CloudWatch Logs and the CloudWatch Agent when guest OS memory, filesystem, or application log visibility is required.
-5. Distinguish standard EC2 metrics (such as CPU and network) from guest-level memory and disk metrics, which require an agent/custom metric path.
-6. Configure Amazon SNS as the notification destination for selected CloudWatch alarms; confirm the email subscription and test delivery where approved.
-7. Review CloudWatch and SNS pricing for metrics, alarms, dashboards, logs, retention, and notifications before enabling paid features.
+### Identity, security, audit, and operations
 
-Acceptance: dashboard values are understood, alarm behavior and SNS delivery are tested, and monitoring gaps/costs are documented.
+17. **CloudTrail and Account Activity Auditing** — inspect Event History, understand management versus data events, identify who changed a resource, and assess trail storage/retention costs.
+18. **Secrets Manager and Application Secrets** — move a lab database secret out of source/configuration files, grant least-privilege retrieval, discuss rotation support and service costs.
+19. **Systems Manager Operations and Patch Management** — Session Manager, inventory, patch baselines, maintenance windows, and operational controls for Linux/Windows instances.
+20. **CloudWatch Agent and Host-Level Monitoring** — collect memory, filesystem, and application logs; compare guest metrics with native EC2 metrics; extend the existing dashboard and validate alarm dimensions.
+21. **Cloud Infrastructure Security Assessment** — assess IAM, network exposure, S3 protection, logging, vulnerability/configuration controls, and backup coverage; produce a risk-ranked evidence-based report without claiming formal certification or attestation.
 
-### Stage 5 — Expand to a second application node and add ALB
-1. Add the required application subnet in a second AZ and place the second application node there.
-2. Add a second public subnet in another AZ for the internet-facing ALB; associate it with a public route table.
-3. Create an ALB, target group, listener, and health check after pricing review and explicit approval.
-4. Register both application nodes and test request distribution.
-5. Stop or make one target unhealthy in a controlled test and observe ALB health behavior.
-6. Restrict application-node inbound traffic to the ALB Security Group; avoid direct public access to application nodes once the ALB path is validated.
-7. Explain that an ALB needs subnets in at least two AZs and has independent ongoing charges. An ALB with only one healthy target does not provide application redundancy.
+### Networking and application architecture
 
-Acceptance: ALB routes to both healthy targets, detects an unhealthy target, and the design's remaining availability limitations are clear.
+22. **VPC Endpoints and Private AWS Service Access** — compare Gateway and Interface endpoints, DNS, route behavior, endpoint policies, security groups, and NAT alternatives. Review hourly/data processing charges before Interface endpoints.
+23. **Move Application Nodes to Private Subnets** — design controlled administration and outbound access using VPC endpoints or an approved egress design; move the ALB-facing application targets without exposing them directly.
+24. **Route 53 and Trusted Custom DNS** — domain registration/hosted zones, records, routing basics, health checks, and public ACM certificate validation. Domain registration and hosted-zone charges must be reviewed.
+25. **Application Auto Scaling and Launch Templates** — build an Auto Scaling Group behind the ALB, health checks, scaling policies, launch templates, and controlled scale-in/out tests.
+26. **Multi-AZ Database and Resilience** — compare Single-AZ and Multi-AZ RDS, failover behavior, maintenance implications, and cost. Do not enable Multi-AZ without explicit cost approval.
+27. **CloudFront CDN and Caching** — introduce only after the ALB/HTTP origin and DNS foundations are understood; cache static assets, avoid unsafe dynamic caching, and test invalidation.
+28. **AWS WAF Web Application Protection** — Web ACLs, managed rule groups, Count versus Block, rate-based rules, metrics/logging, and safe test requests. Review WAF pricing before activation.
+29. **Multi-Region Disaster Recovery and Global Accelerator** — design a second-Region recovery target, traffic failover, Route 53 health-based routing, and Global Accelerator anycast/static IP concepts. This is an advanced, cost-sensitive scenario and comes after regional HA/DR foundations.
 
-### Stage 6 — AWS security review and improvements
-Conduct a structured review of the completed architecture:
-- IAM users, roles, trust policies, permissions, and least privilege.
-- Security Groups, NACLs, subnet exposure, route tables, public IPv4, and administration paths.
-- EC2 and database patching, encryption, secrets handling, and backup/recovery.
-- S3 bucket security if/when S3 is introduced.
-- CloudTrail audit events, CloudWatch logs/alarms, and evidence retention.
-- AWS Config, GuardDuty, Security Hub, Inspector, and WAF as relevant; review each service's scope, prerequisites, and pricing before activation.
-- Map selected controls to relevant CIS AWS Foundations Benchmark, AWS Well-Architected, NIST, and ISO/IEC 27001 guidance without claiming certification or compliance.
-- Record findings, risk, remediation, retesting, and residual limitations.
+### Automation, modern compute, and enterprise engineering
 
-Deeper Ubuntu hardening and detailed host security work remain a separate follow-up, not a reason to interrupt the current AWS architecture sequence.
+30. **Lambda and Event-Driven Automation** — trigger a function from an S3 event or EventBridge schedule; cover execution roles, retries, idempotency, timeouts, logs, and error handling.
+31. **Messaging and Decoupled Workflows** — SNS, SQS, dead-letter queues, retries, visibility timeout, and a realistic asynchronous ShopSphere workflow.
+32. **API Gateway and Serverless API Integration** — expose a small API backed by Lambda; cover authorization, throttling, logging, and costs.
+33. **Windows Server on EC2 and SQL Server Options** — secure Windows administration, storage/patching, and compare RDS for SQL Server with SQL Server on EC2, including licensing and cost.
+34. **Terraform and Infrastructure as Code** — convert selected, understood console-built resources into Terraform; learn state, plan/review, drift, imports, secrets handling, and safe teardown.
+35. **Ansible and Configuration Automation** — repeatable Linux/Windows configuration, inventories, variables, idempotency, and controlled changes.
+36. **Container Registry and Managed Containers** — ECR, ECS/Fargate, image lifecycle, task roles, networking, deployment, scaling, and monitoring; introduce EKS only if a concrete requirement justifies Kubernetes.
+37. **CI/CD with GitHub** — branches, pull requests, review, automated build/test/deploy pipeline, environment separation, and secure handling of deployment credentials.
+38. **AWS Organizations and Multi-Account Governance** — account boundaries, organizational units, SCPs, centralized identity/logging, and landing-zone concepts.
+39. **FinOps and Cost Optimization** — budgets/alerts where permissions allow, Cost Explorer, tags, rightsizing, storage lifecycle, idle-resource review, and cost allocation.
+40. **AI-Assisted Cloud Engineering** — carefully scoped AI support for log analysis, troubleshooting, security review, and AWS AI services such as Amazon Bedrock; evaluate data privacy, permissions, accuracy, and cost before use.
 
-Acceptance: produce an evidence-backed security review with prioritized findings, selected remediations, retest results, and explicit limitations.
+The catalogue intentionally contains more than 30 scenarios because the course is not constrained to an arbitrary count. Some scenarios may be combined, split, postponed, or omitted if they do not serve the learner's goals or the ShopSphere architecture.
 
-## Part 3 — Further engineering modules
+## Part 4 — Sequencing decisions
 
-These are follow-on modules, introduced when the core ShopSphere stages are understood:
+- IAM and EC2-to-S3 access comes next because the bucket and EC2 roles already exist, and secure service access is a prerequisite for realistic storage workflows.
+- S3 recovery follows IAM so the learner understands authorization before testing object recovery.
+- EBS, RDS, EFS, and AWS Backup follow as separate recovery patterns; object storage, block storage, databases, and shared file systems have different backup semantics.
+- CloudTrail, Secrets Manager, private subnet architecture, and operations follow as security/operational foundations.
+- CloudFront and WAF are postponed until the ALB origin, application traffic, and DNS/HTTPS concepts are established.
+- Global Accelerator is postponed until multi-Region endpoints and disaster recovery are understood.
+- Terraform and Ansible follow console-based implementation so infrastructure and OS behavior are understood before automation.
 
-- **Serverless and event-driven integrations:** learn AWS Lambda after the core compute, storage, and monitoring foundations. Build a small function triggered by an S3 event or EventBridge schedule; optionally publish its result through SNS. Cover IAM execution roles, retries, timeouts, logs, idempotency, error handling, and cost. Lambda is appropriate for event-driven tasks and lightweight automation, not a replacement for every continuously running web service.
-- **AWS WAF:** attach a Web ACL to the ALB, understand managed rules, Count versus Block, metrics, and logging.
-- **CloudTrail and configuration auditing:** account activity, resource configuration history, evidence collection, and cloud infrastructure audit reporting.
-- **Windows on AWS:** Windows Server EC2, secure administration, and Microsoft Remote Desktop Services concepts. Keep Amazon RDS (database) distinct from Microsoft RDS (Remote Desktop Services).
-- **Infrastructure as Code:** after the console-built architecture is understood, use Terraform to describe and safely reproduce selected resources. Learn state, plans, drift, review, and teardown.
-- **Configuration automation:** use Ansible for repeatable EC2 operating-system and application configuration.
-- **Git/GitHub workflow:** branches, pull requests, reviews, versioned lab documentation, and safe change history. GitHub is already used for the ShopSphere application and course records.
-- **Containers and AWS compute:** ECR, ECS/Fargate, and later EKS/Kubernetes when there is a real learning requirement.
-- **Further serverless integration:** extend the Lambda exercise with API Gateway, EventBridge, SQS, and Step Functions only when a ShopSphere requirement justifies them.
-- **Reliability and recovery:** Multi-AZ application/database design, Auto Scaling, backup restore tests, RTO/RPO, and disaster recovery.
-- **Advanced networking and enterprise:** VPC endpoints, peering, VPN/hybrid connectivity, Transit Gateway, centralized inspection, Organizations, and multi-account governance.
-- **FinOps and AI-assisted operations:** budgets and cost allocation, rightsizing, cost analysis, and carefully scoped AI assistance for logs, troubleshooting, and security analysis.
+## Part 5 — Lab completion and documentation
+
+A scenario is complete only after its acceptance criteria and practical validation are met. For each completed lab, record:
+- Business requirement and architecture/data flow.
+- AWS resources and important configuration choices.
+- Validation and troubleshooting evidence.
+- Security decisions and known limitations.
+- Cost drivers, ongoing resources, and cleanup performed or still required.
+- Key concepts learned and next logical scenario.
+
+When explicitly authorized, add a dedicated `labs/NN-short-topic-name.md` file to GitHub with approximately 20–40 concise lines for each completed lab. Do not write completion documentation before the lab has actually been completed. Keep secrets and sensitive evidence out of the repository.
 
 ## Current next action
 
-Continue with Stage 1: launch and configure one ShopSphere application EC2 instance in the new custom VPC. Do not add the second application node, ALB, NAT Gateway, or Multi-AZ database until the relevant later stage. Review costs and obtain explicit approval before launching billable resources.
-
-## Progress tracking
-
-Update this roadmap and the project state after each completed lab. A stage is complete only after implementation evidence, validation, limitations, and cost/cleanup notes are recorded.
+Begin Scenario 11 — IAM Roles, Policies, and EC2-to-S3 access. First inspect the current IAM role, instance profile, S3 bucket settings, and the exact intended access requirement. Do not change AWS resources until the permissions, policy scope, cost, and proposed changes have been explained and explicitly approved.

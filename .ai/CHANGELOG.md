@@ -1,3 +1,11 @@
+## 2026-12-27 — Backfilled ShopSphere lab documentation and current state
+- Added dedicated 20–40-line records for Lab 4 (partial inspection), Lab 5 (custom VPC), Lab 6 (EC2 and private RDS), Lab 7 (private S3), Lab 9 (second EC2 and ALB), Lab 10 (ALB HTTPS/redirect), and Lab 11 (IAM roles and EC2-to-S3 permissions).
+- Preserved Lab 4 as a partial security-baseline inspection; deferred hardening is not represented as completed.
+- Recorded Lab 8's untested end-to-end alarm email delivery and Lab 11's untested successful Server A GetObject operation.
+- Updated LEARNING_ROADMAP, STATE, SESSION, and TODO to reflect the current architecture and completed Lab 11.
+- Set Scenario 12 — S3 Versioning and Object Recovery as the next learning objective.
+- No AWS resources were created, modified, or deleted by this documentation update.
+
 ## 2026-12-19 — Consolidated active AWS learning roadmap
 - Added .ai/LEARNING_ROADMAP.md with verified Labs 1–5, the next ShopSphere application deployment, private Single-AZ RDS, CloudWatch monitoring, second application node and ALB, and a later AWS security review.
 - Added follow-on modules for S3, WAF, CloudTrail/cloud auditing, Windows Server, Terraform, Ansible, containers, serverless, reliability, advanced networking, FinOps, and AI-assisted operations.

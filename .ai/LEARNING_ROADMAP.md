@@ -1,6 +1,6 @@
 # AWS Learning Roadmap — ShopSphere
 
-Last updated: 2026-12-25
+Last updated: 2026-12-27
 Status: Active, evolving hands-on curriculum. This roadmap separates verified implementation, partially completed work, and future scenarios. It supersedes the stale fixed six-day sequence and earlier assumptions that the custom-VPC environment had not yet been deployed.
 
 ## Learning principles
@@ -27,7 +27,7 @@ Region: `eu-north-1` (Europe/Stockholm).
 4. **EC2 security baseline review — partial:** inspected instance exposure, Security Groups, NACLs, IAM role, storage and host settings. Deeper OS hardening remains deferred.
 5. **Custom VPC foundations:** `shopsphere-vpc` (`10.20.0.0/16`), public and private DB subnets, Internet Gateway, route tables, NACLs, Security Groups, and SSM instance role.
 6. **Private RDS PostgreSQL:** DB subnet group across two AZs; Single-AZ `db.t3.micro` instance, private access, EC2-to-RDS connectivity, TLS verification, dedicated application DB user/schema/table, and sample data. The static website is not yet connected to a backend that uses this database.
-7. **Private S3 bucket:** `shopsphere-storage-123564`, Block Public Access enabled, ACLs disabled, SSE-S3 default encryption, and a test object upload/retrieval. IAM-based EC2 access and recovery/versioning exercises remain future work.
+7. **Private S3 bucket:** `shopsphere-storage-123564`, Block Public Access enabled, ACLs disabled, SSE-S3 default encryption, and test object upload/retrieval. EC2 access was later integrated through dedicated IAM roles in Lab 11; versioning and recovery remain future work.
 8. **CloudWatch and SNS:** `ShopSphere-Monitoring` dashboard, EC2 high-CPU alarm, SNS topic/email subscription, and alarm action configured. Actual email delivery on a real alarm transition has not yet been proven. The dashboard includes EC2 CPU, RDS connections, and RDS free storage.
 9. **Second application node and ALB:** two EC2 application targets in separate AZs behind an internet-facing ALB; target health and traffic to both targets were tested. A controlled unhealthy-target exercise was performed. Both targets were later verified Healthy. This is a two-target active/active target group, not a guarantee of exactly 50/50 distribution or full application/database HA.
 10. **HTTPS and redirect:** HTTPS listener on ALB using an imported self-signed certificate; HTTP listener redirects to HTTPS with HTTP 301. HTTPS encryption and redirect were tested. Browsers do not trust the self-signed certificate. ALB-to-target traffic remains HTTP, so encryption is not end-to-end.
@@ -40,30 +40,33 @@ Region: `eu-north-1` (Europe/Stockholm).
 - Two Ubuntu EC2 application nodes run the ShopSphere Docker/Nginx container and are registered in target group `shopsphere-tg`.
 - ALB listeners: HTTP:80 redirects to HTTPS:443; HTTPS:443 forwards to `shopsphere-tg`.
 - RDS PostgreSQL is private and Single-AZ. The database subnet group spans two AZs; that does not make the database Multi-AZ.
-- S3 bucket is private; no EC2-to-S3 IAM integration has been implemented yet.
-- EC2 instances use `shopsphere-ec2-ssm-role` with `AmazonSSMManagedInstanceCore`. No NAT Gateway or SSM VPC endpoints are deployed.
+- S3 bucket `shopsphere-storage-123564` is private. Lab 11 added separate IAM roles: `shopsphere-server-a-role` and `shopsphere-server-b-role`, each retaining `AmazonSSMManagedInstanceCore` and receiving a different S3 policy.
+- Server A is intended for read-only access to `shopsphere/`; Server B is intended for backup writes/listing under `shopsphere-backups/`. No NAT Gateway or SSM VPC endpoints are deployed.
 - Application instances are currently in public subnets as a transitional learning design. The ALB is the intended public entry point; app inbound HTTP is restricted to the ALB security group. SSM administration works.
 - The ALB continues to incur charges while provisioned, even when application traffic is low. RDS, EC2/EBS, public IPv4, CloudWatch, snapshots, and future storage/backup services may also incur ongoing charges.
 - Do not infer that the application uses RDS or S3 simply because the resources exist. No application backend/database integration has been demonstrated.
 
-## Part 2 — Immediate next scenario
+## Part 2 — Current progress and next scenario
 
 ### Scenario 11 — IAM Roles, Policies, and EC2-to-S3 access
 
-**Business requirement:** ShopSphere application instances need to read and write only the S3 objects required by the application, without storing permanent AWS access keys on EC2.
+**Status: Completed with one explicitly unverified test.** Dedicated customer-managed S3 policies and EC2 roles were created for Server A and Server B. Both roles retain `AmazonSSMManagedInstanceCore`; both EC2 instances successfully reconnected through Session Manager. `aws sts get-caller-identity` confirmed the assumed role on each instance.
 
-Learning objectives:
-- IAM identities, users, groups, roles, trust policies, and identity-based policies.
-- EC2 instance profiles and temporary credentials delivered through the instance role.
-- Least privilege, policy actions/resources, and policy evaluation basics.
-- Identity-based versus resource-based policies.
-- Safely grant a defined EC2 role access to a limited bucket prefix.
-- Verify allowed and denied S3 operations and troubleshoot `AccessDenied`.
-- Understand when an S3 Gateway VPC Endpoint is useful; do not create it automatically if current routing and cost/learning goals do not justify it.
+Verified behavior:
+- Server A can list `shopsphere/` and is denied listing `shopsphere-backups/`.
+- Server B can upload and list `backup-test.txt` under `shopsphere-backups/` and is denied listing `shopsphere/`.
+- Server A was denied access to the backup object with HTTP 403.
+- No permanent AWS access keys were entered or stored on the instances.
 
-Acceptance: an authorized EC2 instance accesses only the intended S3 bucket/prefix through its IAM role; no long-lived access keys are stored on the instance; unauthorized operations fail and are explained.
+**Not verified:** a successful Server A `GetObject` from `shopsphere/`. The test object was found in the backup prefix, so the intended application-prefix download test was not completed. The lab is documented as completed with this limitation, not as a fully validated read workflow.
 
-Cost gate: IAM itself has no charge for the basic features in this lab. S3 requests/storage and any optional VPC endpoint or data transfer have cost considerations. Review the exact exercise and cleanup before changes.
+Lab record: [labs/11-iam-roles-policies-and-ec2-s3-access.md](../labs/11-iam-roles-policies-and-ec2-s3-access.md).
+
+### Scenario 12 — S3 Versioning and Object Recovery
+
+**Next scenario:** enable versioning on the existing private bucket after reviewing the implications, then overwrite/delete a disposable test object, inspect object versions and delete markers, and restore the prior version. Do not use important data for destructive tests.
+
+Cost gate: S3 version storage and requests can incur charges. Versioning may retain multiple copies and increase storage usage; define test-object cleanup and retention before enabling it.
 
 ## Part 3 — Long-term scenario catalogue
 
@@ -114,8 +117,8 @@ The catalogue intentionally contains more than 30 scenarios because the course i
 
 ## Part 4 — Sequencing decisions
 
-- IAM and EC2-to-S3 access comes next because the bucket and EC2 roles already exist, and secure service access is a prerequisite for realistic storage workflows.
-- S3 recovery follows IAM so the learner understands authorization before testing object recovery.
+- IAM and EC2-to-S3 access (Scenario 11) is completed; separate role permissions were tested with both allowed and denied operations.
+- S3 Versioning and Object Recovery (Scenario 12) is next, building on the existing private bucket and the IAM concepts just practiced.
 - EBS, RDS, EFS, and AWS Backup follow as separate recovery patterns; object storage, block storage, databases, and shared file systems have different backup semantics.
 - CloudTrail, Secrets Manager, private subnet architecture, and operations follow as security/operational foundations.
 - CloudFront and WAF are postponed until the ALB origin, application traffic, and DNS/HTTPS concepts are established.
@@ -136,4 +139,4 @@ When explicitly authorized, add a dedicated `labs/NN-short-topic-name.md` file t
 
 ## Current next action
 
-Begin Scenario 11 — IAM Roles, Policies, and EC2-to-S3 access. First inspect the current IAM role, instance profile, S3 bucket settings, and the exact intended access requirement. Do not change AWS resources until the permissions, policy scope, cost, and proposed changes have been explained and explicitly approved.
+Begin Scenario 12 — S3 Versioning and Object Recovery. First review the existing bucket, explain versioning behavior and storage implications, define a disposable test object and cleanup plan, and obtain explicit approval before enabling versioning or changing bucket configuration.

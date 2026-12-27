@@ -1,5 +1,20 @@
 > **Active sequence:** Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere learning order. The older P1–P8 backlog below is historical context and may contain superseded architecture/timing. Do not follow it where it conflicts with the active roadmap or the user's latest decisions.
 
+## Current ShopSphere progress — 2026-12-27
+
+The P1–P8 checklist below is a legacy proposal and is not the active execution plan. Use `LEARNING_ROADMAP.md` and `STATE.md` for current verified progress.
+
+- [x] Labs 1–3 documented and completed.
+- [~] Lab 4 security baseline inspection documented; deeper hardening deferred.
+- [x] Lab 5 custom VPC/network foundations documented.
+- [x] Lab 6 custom-VPC EC2 and private Single-AZ RDS deployment documented.
+- [x] Lab 7 private S3 bucket baseline documented.
+- [x] Lab 8 CloudWatch dashboard, alarm, and SNS subscription documented; real alarm-triggered email delivery remains untested.
+- [x] Lab 9 second EC2 node and ALB target health/failover exercise documented.
+- [x] Lab 10 ALB HTTPS listener and HTTP redirect documented; certificate is self-signed and ALB-to-target traffic is HTTP.
+- [x] Lab 11 separate EC2 IAM roles and S3 prefix permissions documented; Server A successful GetObject from the application prefix remains untested.
+- [ ] Scenario 12: S3 Versioning and Object Recovery — next learning scenario; cost and cleanup review required before enabling versioning.
+
 # Task Backlog
 
 Status: [ ] not started, [~] in progress, [x] verified complete, [!] blocked. Mark complete only when acceptance criteria are met.

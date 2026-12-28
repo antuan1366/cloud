@@ -1,3 +1,11 @@
+## 2026-12-28 — Completed Lab 13 EBS recovery validation and planned S3 cross-AZ file recovery
+- Added `labs/13-ebs-snapshot-and-ec2-recovery.md` with the verified EBS volume, snapshot, mount, file-loss simulation, and recovery steps.
+- Recorded successful read-back of both test files from a recovery volume created from the completed EBS snapshot.
+- Documented that the recovery volume was not attached to Server B and that copying recovered files back to the original volume was skipped.
+- Recorded cleanup as pending for two 2 GiB test volumes and one snapshot; the two 8 GiB EC2 root volumes must remain untouched.
+- Updated the roadmap, state, session handoff, and TODO to reflect Labs 12–13 and set Lab 14 to EC2-to-S3 file backup and cross-AZ recovery.
+- No AWS resources were created, modified, or deleted by this documentation update.
+
 ## 2026-12-27 — Backfilled ShopSphere lab documentation and current state
 - Added dedicated 20–40-line records for Lab 4 (partial inspection), Lab 5 (custom VPC), Lab 6 (EC2 and private RDS), Lab 7 (private S3), Lab 9 (second EC2 and ALB), Lab 10 (ALB HTTPS/redirect), and Lab 11 (IAM roles and EC2-to-S3 permissions).
 - Preserved Lab 4 as a partial security-baseline inspection; deferred hardening is not represented as completed.

@@ -1,7 +1,7 @@
 # Current State
 
-Last updated: 2026-12-27  
-Status: Labs 1–3 and 5–11 completed; Lab 4 inspection completed with hardening deferred. Lab 11 has one explicitly unverified Server A GetObject success test.
+Last updated: 2026-12-28  
+Status: Labs 1–3 and 5–13 completed in hands-on work; Lab 4 inspection completed with hardening deferred. Lab 11 has one explicitly unverified Server A GetObject success test. Lab 13 AWS cleanup is pending.
 
 ## Active roadmap
 Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere sequence. The old fixed six-day plan and earlier session handoffs are historical context only.
@@ -18,6 +18,8 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - Lab 9: `labs/09-second-ec2-and-application-load-balancer.md` — second EC2 target, ALB, health checks, and target-failure exercise.
 - Lab 10: `labs/10-alb-https-and-http-redirect.md` — self-signed certificate on ALB, HTTPS listener, and HTTP 301 redirect.
 - Lab 11: `labs/11-iam-roles-policies-and-ec2-s3-access.md` — separate EC2 roles and S3 prefix permissions; see its outstanding GetObject test.
+- Lab 12: S3 Versioning and Object Recovery — hands-on completed; exact cleanup of all test versions/markers was not independently verified.
+- Lab 13: `labs/13-ebs-snapshot-and-ec2-recovery.md` — EBS snapshot recovery verified; two test volumes and one snapshot remain pending cleanup.
 
 ## Current AWS environment
 - Region: `eu-north-1` (Stockholm).
@@ -39,8 +41,15 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - Lab 8 SNS subscription is confirmed, but an email from a real alarm transition has not been tested.
 - Lab 11 Server A successful `GetObject` from `shopsphere/` has not been tested. Server A's list permission succeeded; the attempted backup-object read was denied as expected.
 
+## Lab 13 resources pending cleanup
+- Original 2 GiB test volume: `vol-0c2384b8b5bebc345`, mounted on Server A at `/mnt/shopsphere-data`.
+- Recovery 2 GiB volume: `vol-0c74f2dc1fe35f761`, mounted read-only on Server A at `/mnt/shopsphere-recovery`.
+- Snapshot: `snap-0c28138ba5ec38a62`.
+- Server A: `i-04b94dbf824c50473`, AZ `eu-north-1a`.
+- Unmount both paths, detach and delete only these two 2 GiB volumes, then delete the snapshot. Preserve both 8 GiB root volumes.
+
 ## Next action
-Scenario 12 — S3 Versioning and Object Recovery. Review versioning behavior, cost/storage implications, disposable test-object plan, and cleanup before enabling it. Obtain explicit user approval before changing bucket configuration.
+Finish Lab 13 cleanup and verify deletion. Then begin Lab 14 — EC2-to-S3 File Backup and Cross-AZ Recovery using the existing private bucket and Server A/Server B IAM roles.
 
 ## Operating rules
 - AWS infrastructure is Console-first in this iteration; do not use Terraform/AWS CLI to deploy infrastructure.

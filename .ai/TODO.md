@@ -1,6 +1,6 @@
 > **Active sequence:** Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere learning order. The older P1–P8 backlog below is historical context and may contain superseded architecture/timing. Do not follow it where it conflicts with the active roadmap or the user's latest decisions.
 
-## Current ShopSphere progress — 2026-12-27
+## Current ShopSphere progress — 2026-12-28
 
 The P1–P8 checklist below is a legacy proposal and is not the active execution plan. Use `LEARNING_ROADMAP.md` and `STATE.md` for current verified progress.
 
@@ -13,7 +13,10 @@ The P1–P8 checklist below is a legacy proposal and is not the active execution
 - [x] Lab 9 second EC2 node and ALB target health/failover exercise documented.
 - [x] Lab 10 ALB HTTPS listener and HTTP redirect documented; certificate is self-signed and ALB-to-target traffic is HTTP.
 - [x] Lab 11 separate EC2 IAM roles and S3 prefix permissions documented; Server A successful GetObject from the application prefix remains untested.
-- [ ] Scenario 12: S3 Versioning and Object Recovery — next learning scenario; cost and cleanup review required before enabling versioning.
+- [x] Lab 12: S3 Versioning and Object Recovery — hands-on exercise completed; exact cleanup of all test versions/delete markers not independently verified.
+- [x] Lab 13: EBS Snapshot and EC2 Recovery — recovery from snapshot validated; AWS resource cleanup still pending.
+- [ ] Lab 13 cleanup: unmount `/mnt/shopsphere-data` and `/mnt/shopsphere-recovery`, detach/delete test volumes `vol-0c2384b8b5bebc345` and `vol-0c74f2dc1fe35f761`, then delete snapshot `snap-0c28138ba5ec38a62`; preserve 8 GiB root volumes.
+- [ ] Lab 14: EC2-to-S3 File Backup and Cross-AZ Recovery — next learning lab after Lab 13 cleanup.
 
 # Task Backlog
 

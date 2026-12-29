@@ -1,6 +1,6 @@
 # AWS Learning Roadmap — ShopSphere
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 Status: Active, evolving hands-on curriculum. This roadmap separates verified implementation, partially completed work, and future scenarios. It supersedes the stale fixed six-day sequence and earlier assumptions that the custom-VPC environment had not yet been deployed.
 
 ## Learning principles
@@ -37,7 +37,7 @@ Region: `eu-north-1` (Europe/Stockholm).
 - VPC: `shopsphere-vpc`, CIDR `10.20.0.0/16`.
 - Public subnets: `shopsphere-public-a` (`10.20.1.0/24`, eu-north-1a) and `shopsphere-b` (`10.20.2.0/24`, eu-north-1b).
 - Private DB subnets: `shopsphere-db-private-a` (`10.20.21.0/24`) and `shopsphere-db-private-b` (`10.20.22.0/24`).
-- Two Ubuntu EC2 application nodes run the ShopSphere Docker/Nginx container and are registered in target group `shopsphere-tg`.
+- Server B in `eu-north-1b` and Server C in `eu-north-1a` run the ShopSphere Docker/Nginx container and are registered in target group `shopsphere-tg`; original Server A was terminated after Server C passed validation.
 - ALB listeners: HTTP:80 redirects to HTTPS:443; HTTPS:443 forwards to `shopsphere-tg`.
 - RDS PostgreSQL is private and Single-AZ. The database subnet group spans two AZs; that does not make the database Multi-AZ.
 - S3 bucket `shopsphere-storage-123564` is private. Lab 11 added separate IAM roles: `shopsphere-server-a-role` and `shopsphere-server-b-role`, each retaining `AmazonSSMManagedInstanceCore` and receiving a different S3 policy.
@@ -48,42 +48,26 @@ Region: `eu-north-1` (Europe/Stockholm).
 
 ## Part 2 — Current progress and next scenario
 
-### Scenario 11 — IAM Roles, Policies, and EC2-to-S3 access
-
-**Status: Completed with one explicitly unverified test.** Dedicated customer-managed S3 policies and EC2 roles were created for Server A and Server B. Both roles retain `AmazonSSMManagedInstanceCore`; both EC2 instances successfully reconnected through Session Manager. `aws sts get-caller-identity` confirmed the assumed role on each instance.
-
-Verified behavior:
-- Server A can list `shopsphere/` and is denied listing `shopsphere-backups/`.
-- Server B can upload and list `backup-test.txt` under `shopsphere-backups/` and is denied listing `shopsphere/`.
-- Server A was denied access to the backup object with HTTP 403.
-- No permanent AWS access keys were entered or stored on the instances.
-
-**Not verified:** a successful Server A `GetObject` from `shopsphere/`. The test object was found in the backup prefix, so the intended application-prefix download test was not completed. The lab is documented as completed with this limitation, not as a fully validated read workflow.
-
-Lab record: [labs/11-iam-roles-policies-and-ec2-s3-access.md](../labs/11-iam-roles-policies-and-ec2-s3-access.md).
+### Lab 11 — IAM Roles, Policies, and EC2-to-S3 access
+**Status: Completed with one unverified test.** Server A and Server B use separate EC2 roles and scoped S3 permissions. Server A's successful `GetObject` from `shopsphere/` was not verified; Server A has since been terminated. Do not report that test as successful.
 
 ### Lab 12 — S3 Versioning and Object Recovery
-
-**Status: Hands-on exercise completed.** Versioning was enabled on the private bucket. Disposable objects were uploaded/overwritten, delete markers and retained versions were inspected, and the prior object was made visible again by removing the relevant delete marker. The user reported deleting unnecessary test files; exact bucket-wide cleanup was not independently verified.
+**Status: Hands-on exercise completed.** Versioning, object versions, delete markers, and recovery of a prior object version were exercised. The user reported deleting unnecessary test files; exact cleanup of all versions and markers was not independently verified.
 
 ### Lab 13 — EBS Snapshot and EC2 Recovery
+**Status: Recovery validation completed; cleanup reported complete by the user.** A 2 GiB encrypted gp3 data volume was snapshotted, test files were deleted, and a recovery volume created from the snapshot was mounted read-only. Both files and contents were verified. The exact old resource cleanup was not independently rechecked during Lab 15 closeout.
 
-**Status: Recovery validation completed; AWS resource cleanup pending.** A 2 GiB encrypted gp3 data volume was created and attached to Server A in `eu-north-1a`. An ext4 filesystem was mounted at `/mnt/shopsphere-data`; two test files were created and verified. Snapshot `snap-0c28138ba5ec38a62` reached `Completed`. After the test files were deleted from the original volume, a 2 GiB recovery volume was created from the snapshot, attached to Server A, mounted read-only, and both original files and contents were verified.
+### Lab 14 — EC2-to-S3 File Backup and Cross-AZ Recovery
+**Status: Hands-on exercise completed.** Server A uploaded a test file and archive to the existing private S3 bucket using its EC2 role. Server B listed and downloaded the objects, extracted the archive, and validated restored file hashes. The test demonstrated file/object-level recovery across AZs; it did not move an EBS volume. A dedicated Lab 14 file has not yet been backfilled in the repository.
 
-Verified resources:
-- Original test volume: `vol-0c2384b8b5bebc345`.
-- Recovery volume: `vol-0c74f2dc1fe35f761`.
-- Snapshot: `snap-0c28138ba5ec38a62`.
+### Lab 15 — EC2 Replacement Using an AMI Across Availability Zones
+**Status: Completed and cleaned up.** A snapshot of Server B's 8 GiB root EBS volume (`snap-01b7217a1af78ebdc`) was used to create AMI `ShopSphere-ServerB-Lab15-AMI`. Server C was launched from that AMI in `eu-north-1a`, configured with its own subnet, Security Group, IAM role, and public-IP setting, and connected through SSM. The first launch lacked a Public IPv4 address; with no NAT Gateway or SSM VPC endpoints, SSM registration failed. Recreating C with Auto-assign Public IP enabled resolved connectivity. Docker container `shopsphere-container` was running and local HTTP returned 200. C was registered in `shopsphere-tg`, became Healthy, and the user confirmed the site worked through the ALB. Server A was terminated only after C was healthy and the ALB test passed. The user confirmed the final B/C target state and cleanup checks; the temporary AMI and snapshot were deleted.
 
-The recovery volume was not attached to Server B. Server B is in `eu-north-1b`, while both test volumes were created in `eu-north-1a`. EBS volumes are AZ-scoped; a volume for Server B must be created from the regional snapshot in `eu-north-1b`. Snapshot recovery was demonstrated, but copying the files back to the original volume was intentionally skipped.
+Lab record: [labs/15-ec2-replacement-with-ami-across-az.md](../labs/15-ec2-replacement-with-ami-across-az.md).
 
-**Cleanup pending:** unmount both filesystems on Server A, detach and delete the two 2 GiB test volumes, then delete the test snapshot. Never delete the 8 GiB root volumes. Mark cleanup complete only after console verification.
+## Current next learning objective
 
-### Scenario 14 — EC2-to-S3 File Backup and Cross-AZ Recovery
-
-**Next lab:** use Server A's EC2 IAM role to back up selected application/test files to the existing private S3 bucket, then use Server B's role to retrieve and restore them in `eu-north-1b`. Review and adjust least-privilege permissions only if required and explicitly approved. Validate file integrity with checksums and simulate recovery without relying on the original server.
-
-This is file/object-level backup, not block-device recovery. S3 objects can be accessed from EC2 instances in either AZ; no EBS volume transfer is involved. Review S3 storage/request/data-transfer costs and test-object cleanup before implementation.
+Review the remaining roadmap and choose the next scenario based on ShopSphere's needs. A logical recovery topic is RDS Backup and Point-in-Time Recovery, which is distinct from EBS/AMI recovery and will create a separate restored DB instance with additional cost. Explain its cost and cleanup before requesting approval.
 
 ## Part 3 — Long-term scenario catalogue
 
@@ -94,7 +78,7 @@ These are planned learning scenarios drawn from the repository's existing course
 12. **S3 Versioning and Object Recovery** — enable versioning, overwrite and delete test objects, inspect versions/delete markers, recover a prior version, and discuss lifecycle/retention. This is the first backup-and-restore exercise after IAM.
 13. **EBS Snapshot and EC2 Recovery** — snapshot a non-root test volume, create a replacement volume, attach and validate data; compare snapshot recovery with AMI-based instance recovery and discuss application consistency.
 14. **EC2-to-S3 File Backup and Cross-AZ Recovery** — back up selected files from Server A to the existing private S3 bucket using its EC2 IAM role, then retrieve and restore them on Server B in another AZ; validate checksums and least-privilege access.
-15. **RDS Backup and Point-in-Time Recovery** — inspect automated backup retention, create a manual snapshot, restore to a separate DB instance, validate recovered records, and record achieved RPO/RTO. Restore creates a new DB instance and can incur additional charges.
+42. **RDS Backup and Point-in-Time Recovery** — inspect automated backup retention, create a manual snapshot, restore to a separate DB instance, validate recovered records, and record achieved RPO/RTO. Restore creates a new DB instance and can incur additional charges.
 16. **Amazon EFS and NFS Shared Storage** — mount EFS from multiple EC2 instances, understand NFS and mount targets/security groups, test shared file access, and distinguish shared storage from backup.
 17. **AWS Backup Centralized Protection** — backup plans, backup vaults, recovery points, retention, supported-resource coverage, restore jobs, and evidence of restore testing. Compare native service backups with AWS Backup.
 
@@ -135,8 +119,7 @@ The catalogue intentionally contains more than 30 scenarios because the course i
 
 ## Part 4 — Sequencing decisions
 
-- IAM and EC2-to-S3 access (Lab 11), S3 Versioning and Object Recovery (Lab 12), and EBS Snapshot and EC2 Recovery validation (Lab 13) have been completed; Lab 13 resource cleanup remains pending.
-- Lab 14 will build on the existing private bucket and separate EC2 IAM roles to demonstrate file-level backup from Server A and recovery on Server B across AZs.
+- Labs 11–15 have been completed in hands-on work, with the limitations recorded above. Lab 14 demonstrated S3 file backup and cross-AZ restore; Lab 15 demonstrated AMI-based EC2 replacement across AZs.
 - RDS, EFS, and AWS Backup remain separate later recovery patterns; object storage, block storage, databases, and shared file systems have different backup semantics.
 - CloudTrail, Secrets Manager, private subnet architecture, and operations follow as security/operational foundations.
 - CloudFront and WAF are postponed until the ALB origin, application traffic, and DNS/HTTPS concepts are established.
@@ -157,4 +140,4 @@ When explicitly authorized, add a dedicated `labs/NN-short-topic-name.md` file t
 
 ## Current next action
 
-Finish Lab 13 cleanup: unmount both test filesystems on Server A, detach and delete the two 2 GiB test volumes, then delete the test snapshot. Verify that the two 8 GiB root volumes remain untouched. After cleanup, begin Lab 14 — EC2-to-S3 File Backup and Cross-AZ Recovery, reviewing the existing IAM policies and S3 permissions before any changes.
+Discuss the next learning objective with the user. RDS Backup and Point-in-Time Recovery is a logical follow-on, but restoring a DB creates a separate billable instance; explain runtime, storage, backup retention, and cleanup, then obtain explicit approval before any AWS operation.

@@ -50,7 +50,7 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - User confirmed the final target group and volume cleanup checks were clear.
 
 ## Next action
-Review the active roadmap and choose the next learning objective. Lab 15 is complete; do not assume the next topic without discussing its business requirement, dependencies, and costs.
+Begin Lab 16 — Amazon EFS and NFS Shared Storage. Start with read-only inspection; explain file-system and mount-target costs and obtain explicit approval before creating resources.
 
 ## Operating rules
 - AWS infrastructure is Console-first in this iteration; do not use Terraform/AWS CLI to deploy infrastructure.

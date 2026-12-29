@@ -78,42 +78,43 @@ These are planned learning scenarios drawn from the repository's existing course
 12. **S3 Versioning and Object Recovery** — enable versioning, overwrite and delete test objects, inspect versions/delete markers, recover a prior version, and discuss lifecycle/retention. This is the first backup-and-restore exercise after IAM.
 13. **EBS Snapshot and EC2 Recovery** — snapshot a non-root test volume, create a replacement volume, attach and validate data; compare snapshot recovery with AMI-based instance recovery and discuss application consistency.
 14. **EC2-to-S3 File Backup and Cross-AZ Recovery** — back up selected files from Server A to the existing private S3 bucket using its EC2 IAM role, then retrieve and restore them on Server B in another AZ; validate checksums and least-privilege access.
-42. **RDS Backup and Point-in-Time Recovery** — inspect automated backup retention, create a manual snapshot, restore to a separate DB instance, validate recovered records, and record achieved RPO/RTO. Restore creates a new DB instance and can incur additional charges.
-16. **Amazon EFS and NFS Shared Storage** — mount EFS from multiple EC2 instances, understand NFS and mount targets/security groups, test shared file access, and distinguish shared storage from backup.
-17. **AWS Backup Centralized Protection** — backup plans, backup vaults, recovery points, retention, supported-resource coverage, restore jobs, and evidence of restore testing. Compare native service backups with AWS Backup.
+15. **EC2 Replacement Using an AMI Across Availability Zones** — snapshot Server B's root volume, create an AMI, launch a replacement in another AZ, configure instance-level networking/IAM separately, validate SSM and application health, replace an ALB target safely, and clean up temporary recovery artifacts.
+16. **RDS Backup and Point-in-Time Recovery** — inspect automated backup retention, create a manual snapshot, restore to a separate DB instance, validate recovered records, and record achieved RPO/RTO. Restore creates a new DB instance and can incur additional charges.
+17. **Amazon EFS and NFS Shared Storage** — mount EFS from multiple EC2 instances, understand NFS and mount targets/security groups, test shared file access, and distinguish shared storage from backup.
+18. **AWS Backup Centralized Protection** — backup plans, backup vaults, recovery points, retention, supported-resource coverage, restore jobs, and evidence of restore testing. Compare native service backups with AWS Backup.
 
 ### Identity, security, audit, and operations
 
-18. **CloudTrail and Account Activity Auditing** — inspect Event History, understand management versus data events, identify who changed a resource, and assess trail storage/retention costs.
-19. **Secrets Manager and Application Secrets** — move a lab database secret out of source/configuration files, grant least-privilege retrieval, discuss rotation support and service costs.
-20. **Systems Manager Operations and Patch Management** — Session Manager, inventory, patch baselines, maintenance windows, and operational controls for Linux/Windows instances.
-21. **CloudWatch Agent and Host-Level Monitoring** — collect memory, filesystem, and application logs; compare guest metrics with native EC2 metrics; extend the existing dashboard and validate alarm dimensions.
-22. **Cloud Infrastructure Security Assessment** — assess IAM, network exposure, S3 protection, logging, vulnerability/configuration controls, and backup coverage; produce a risk-ranked evidence-based report without claiming formal certification or attestation.
+19. **CloudTrail and Account Activity Auditing** — inspect Event History, understand management versus data events, identify who changed a resource, and assess trail storage/retention costs.
+20. **Secrets Manager and Application Secrets** — move a lab database secret out of source/configuration files, grant least-privilege retrieval, discuss rotation support and service costs.
+21. **Systems Manager Operations and Patch Management** — Session Manager, inventory, patch baselines, maintenance windows, and operational controls for Linux/Windows instances.
+22. **CloudWatch Agent and Host-Level Monitoring** — collect memory, filesystem, and application logs; compare guest metrics with native EC2 metrics; extend the existing dashboard and validate alarm dimensions.
+23. **Cloud Infrastructure Security Assessment** — assess IAM, network exposure, S3 protection, logging, vulnerability/configuration controls, and backup coverage; produce a risk-ranked evidence-based report without claiming formal certification or attestation.
 
 ### Networking and application architecture
 
-23. **VPC Endpoints and Private AWS Service Access** — compare Gateway and Interface endpoints, DNS, route behavior, endpoint policies, security groups, and NAT alternatives. Review hourly/data processing charges before Interface endpoints.
-24. **Move Application Nodes to Private Subnets** — design controlled administration and outbound access using VPC endpoints or an approved egress design; move the ALB-facing application targets without exposing them directly.
-25. **Route 53 and Trusted Custom DNS** — domain registration/hosted zones, records, routing basics, health checks, and public ACM certificate validation. Domain registration and hosted-zone charges must be reviewed.
-26. **Application Auto Scaling and Launch Templates** — build an Auto Scaling Group behind the ALB, health checks, scaling policies, launch templates, and controlled scale-in/out tests.
-27. **Multi-AZ Database and Resilience** — compare Single-AZ and Multi-AZ RDS, failover behavior, maintenance implications, and cost. Do not enable Multi-AZ without explicit cost approval.
-28. **CloudFront CDN and Caching** — introduce only after the ALB/HTTP origin and DNS foundations are understood; cache static assets, avoid unsafe dynamic caching, and test invalidation.
-29. **AWS WAF Web Application Protection** — Web ACLs, managed rule groups, Count versus Block, rate-based rules, metrics/logging, and safe test requests. Review WAF pricing before activation.
-30. **Multi-Region Disaster Recovery and Global Accelerator** — design a second-Region recovery target, traffic failover, Route 53 health-based routing, and Global Accelerator anycast/static IP concepts. This is an advanced, cost-sensitive scenario and comes after regional HA/DR foundations.
+24. **VPC Endpoints and Private AWS Service Access** — compare Gateway and Interface endpoints, DNS, route behavior, endpoint policies, security groups, and NAT alternatives. Review hourly/data processing charges before Interface endpoints.
+25. **Move Application Nodes to Private Subnets** — design controlled administration and outbound access using VPC endpoints or an approved egress design; move the ALB-facing application targets without exposing them directly.
+26. **Route 53 and Trusted Custom DNS** — domain registration/hosted zones, records, routing basics, health checks, and public ACM certificate validation. Domain registration and hosted-zone charges must be reviewed.
+27. **Application Auto Scaling and Launch Templates** — build an Auto Scaling Group behind the ALB, health checks, scaling policies, launch templates, and controlled scale-in/out tests.
+28. **Multi-AZ Database and Resilience** — compare Single-AZ and Multi-AZ RDS, failover behavior, maintenance implications, and cost. Do not enable Multi-AZ without explicit cost approval.
+29. **CloudFront CDN and Caching** — introduce only after the ALB/HTTP origin and DNS foundations are understood; cache static assets, avoid unsafe dynamic caching, and test invalidation.
+30. **AWS WAF Web Application Protection** — Web ACLs, managed rule groups, Count versus Block, rate-based rules, metrics/logging, and safe test requests. Review WAF pricing before activation.
+31. **Multi-Region Disaster Recovery and Global Accelerator** — design a second-Region recovery target, traffic failover, Route 53 health-based routing, and Global Accelerator anycast/static IP concepts. This is an advanced, cost-sensitive scenario and comes after regional HA/DR foundations.
 
 ### Automation, modern compute, and enterprise engineering
 
-31. **Lambda and Event-Driven Automation** — trigger a function from an S3 event or EventBridge schedule; cover execution roles, retries, idempotency, timeouts, logs, and error handling.
-32. **Messaging and Decoupled Workflows** — SNS, SQS, dead-letter queues, retries, visibility timeout, and a realistic asynchronous ShopSphere workflow.
-33. **API Gateway and Serverless API Integration** — expose a small API backed by Lambda; cover authorization, throttling, logging, and costs.
-34. **Windows Server on EC2 and SQL Server Options** — secure Windows administration, storage/patching, and compare RDS for SQL Server with SQL Server on EC2, including licensing and cost.
-35. **Terraform and Infrastructure as Code** — convert selected, understood console-built resources into Terraform; learn state, plan/review, drift, imports, secrets handling, and safe teardown.
-36. **Ansible and Configuration Automation** — repeatable Linux/Windows configuration, inventories, variables, idempotency, and controlled changes.
-37. **Container Registry and Managed Containers** — ECR, ECS/Fargate, image lifecycle, task roles, networking, deployment, scaling, and monitoring; introduce EKS only if a concrete requirement justifies Kubernetes.
-38. **CI/CD with GitHub** — branches, pull requests, review, automated build/test/deploy pipeline, environment separation, and secure handling of deployment credentials.
-39. **AWS Organizations and Multi-Account Governance** — account boundaries, organizational units, SCPs, centralized identity/logging, and landing-zone concepts.
-40. **FinOps and Cost Optimization** — budgets/alerts where permissions allow, Cost Explorer, tags, rightsizing, storage lifecycle, idle-resource review, and cost allocation.
-41. **AI-Assisted Cloud Engineering** — carefully scoped AI support for log analysis, troubleshooting, security review, and AWS AI services such as Amazon Bedrock; evaluate data privacy, permissions, accuracy, and cost before use.
+32. **Lambda and Event-Driven Automation** — trigger a function from an S3 event or EventBridge schedule; cover execution roles, retries, idempotency, timeouts, logs, and error handling.
+33. **Messaging and Decoupled Workflows** — SNS, SQS, dead-letter queues, retries, visibility timeout, and a realistic asynchronous ShopSphere workflow.
+34. **API Gateway and Serverless API Integration** — expose a small API backed by Lambda; cover authorization, throttling, logging, and costs.
+35. **Windows Server on EC2 and SQL Server Options** — secure Windows administration, storage/patching, and compare RDS for SQL Server with SQL Server on EC2, including licensing and cost.
+36. **Terraform and Infrastructure as Code** — convert selected, understood console-built resources into Terraform; learn state, plan/review, drift, imports, secrets handling, and safe teardown.
+37. **Ansible and Configuration Automation** — repeatable Linux/Windows configuration, inventories, variables, idempotency, and controlled changes.
+38. **Container Registry and Managed Containers** — ECR, ECS/Fargate, image lifecycle, task roles, networking, deployment, scaling, and monitoring; introduce EKS only if a concrete requirement justifies Kubernetes.
+39. **CI/CD with GitHub** — branches, pull requests, review, automated build/test/deploy pipeline, environment separation, and secure handling of deployment credentials.
+40. **AWS Organizations and Multi-Account Governance** — account boundaries, organizational units, SCPs, centralized identity/logging, and landing-zone concepts.
+41. **FinOps and Cost Optimization** — budgets/alerts where permissions allow, Cost Explorer, tags, rightsizing, storage lifecycle, idle-resource review, and cost allocation.
+42. **AI-Assisted Cloud Engineering** — carefully scoped AI support for log analysis, troubleshooting, security review, and AWS AI services such as Amazon Bedrock; evaluate data privacy, permissions, accuracy, and cost before use.
 
 The catalogue intentionally contains more than 30 scenarios because the course is not constrained to an arbitrary count. Some scenarios may be combined, split, postponed, or omitted if they do not serve the learner's goals or the ShopSphere architecture.
 

@@ -41,7 +41,7 @@ Continue building practical AWS Cloud Engineering capability through ShopSphere.
 - AMIs do not preserve instance networking, IAM role, Security Groups, or public-IP configuration; these must be selected separately at launch.
 
 ## Next session
-Review `.ai/LEARNING_ROADMAP.md`, `.ai/STATE.md`, and `.ai/TODO.md`; propose one logical next lab and explain cost/dependencies before any AWS change. Do not assume the next lab until the user approves.
+Begin Lab 16 — Amazon EFS and NFS Shared Storage. Review the roadmap and current AWS state, then start with read-only inspection. Explain EFS storage, throughput, mount-target and data-transfer cost drivers; obtain explicit approval before creating resources.
 
 ## Operating constraints
 - AWS infrastructure deployment remains Console-first; use commands inside EC2 for OS/application work and validation.

@@ -1,45 +1,50 @@
 # Latest Session Handoff
 
-Date: 2026-12-28  
-Session: Completed Lab 13 EBS Snapshot and EC2 Recovery validation; cleanup pending.
+Date: 2026-12-29  
+Session: Completed Lab 15 — EC2 replacement using an AMI created from Server B's root-volume snapshot.
 
 ## Current learning goal
-Build practical AWS Cloud Engineering capability through the evolving ShopSphere environment. Continue with hands-on, one-step-at-a-time lessons and verify every operation before declaring it complete.
+Continue building practical AWS Cloud Engineering capability through ShopSphere. Teach one manageable step at a time, verify results, and obtain explicit approval before consequential AWS operations.
 
-## Completed recent labs
-- Lab 11: Dedicated IAM roles and S3 prefix permissions for Server A and Server B. Server A successful GetObject from the intended `shopsphere/` prefix remains unverified.
-- Lab 12: S3 Versioning and Object Recovery. Versioning, object versions, delete markers, and restoration were exercised. The user reported deleting unnecessary test files; exact cleanup of all versions/markers was not independently verified.
-- Lab 13: EBS Snapshot and EC2 Recovery. A 2 GiB encrypted gp3 data volume was mounted on Server A; two test files were created; snapshot `snap-0c28138ba5ec38a62` completed; after deleting the test files, a recovery volume was created and both original files were successfully read from it.
-
-## Lab 13 resources still requiring cleanup
-- Original test volume: `vol-0c2384b8b5bebc345`, mounted at `/mnt/shopsphere-data`.
-- Recovery volume: `vol-0c74f2dc1fe35f761`, mounted read-only at `/mnt/shopsphere-recovery`.
-- Snapshot: `snap-0c28138ba5ec38a62`.
-- Server A: `i-04b94dbf824c50473`, AZ `eu-north-1a`.
-- Unmount both paths, detach and delete only these two 2 GiB volumes, then delete the snapshot. Do not touch either 8 GiB root volume.
-- The files were validated on the recovery volume; copying them back to the original volume was intentionally skipped.
-- Recovery volume was not attached to Server B. Server B is in `eu-north-1b`; volumes must be created in the target instance's AZ from the regional snapshot.
+## Lab 15 — completed
+- Source instance: Server B in `eu-north-1b`; its 8 GiB gp3 root volume was snapshotted as `snap-01b7217a1af78ebdc`.
+- Created AMI `ShopSphere-ServerB-Lab15-AMI` from that snapshot.
+- Launched Server C from the AMI in `shopsphere-public-a`, AZ `eu-north-1a`, with `t3.micro`, 8 GiB gp3, `shopsphere-web-sg`, and `shopsphere-server-a-role`.
+- First Server C launch had only a private IPv4 address and did not register in SSM. This VPC has no NAT Gateway or SSM VPC endpoints. Recreating Server C with Auto-assign Public IP enabled restored SSM connectivity.
+- SSM Session Manager connection to the replacement was confirmed.
+- Server C hostname was `ip-10-20-1-153`.
+- `docker ps -a` showed `shopsphere-container` running from `shopsphere:1.0`, with TCP/80 published.
+- `curl -I http://localhost` returned `HTTP/1.1 200 OK`.
+- Registered Server C in `shopsphere-tg`; its target status became Healthy.
+- User confirmed the ShopSphere site loaded through the ALB HTTPS endpoint.
+- Only after successful validation, user terminated original Server A.
+- User confirmed final target group had Server B and Server C Healthy, Server A was removed, and volume cleanup checks were clear.
+- User deregistered the temporary AMI and deleted its associated snapshot; cleanup was confirmed.
+- No current Server C instance ID or public IPv4 address was recorded in this handoff.
 
 ## Current AWS architecture
 - Region: `eu-north-1`; VPC: `shopsphere-vpc`, CIDR `10.20.0.0/16`.
-- Server A: `i-04b94dbf824c50473`, AZ `eu-north-1a`, dedicated role `shopsphere-server-a-role`.
-- Server B: `i-0e5ef0ccb29887f3c`, AZ `eu-north-1b`, dedicated role `shopsphere-server-b-role`.
-- Private S3 bucket: `shopsphere-storage-123564`, Block Public Access enabled, ACLs disabled, SSE-S3 default encryption, versioning enabled.
-- Server A's intended S3 access is read-only under `shopsphere/`; Server B's intended access is backup write/list under `shopsphere-backups/`. Review actual policy permissions before Lab 14; do not assume Server A can upload or Server B can read.
-- Two ShopSphere EC2 nodes remain behind the ALB. RDS PostgreSQL remains private and Single-AZ. The frontend is static and has no demonstrated backend integration with RDS.
+- Server B: `eu-north-1b`, role `shopsphere-server-b-role`.
+- Server C: `eu-north-1a`, role `shopsphere-server-a-role`.
+- Server B and Server C are the two active ShopSphere targets behind `shopsphere-alb` in target group `shopsphere-tg`.
+- ALB HTTP:80 redirects to HTTPS:443; HTTPS forwards to the target group. The certificate is self-signed and ALB-to-target traffic remains HTTP.
+- Application nodes are in public subnets; inbound HTTP is restricted to the ALB security group. No NAT Gateway or SSM VPC endpoints are deployed. Server C requires a public IPv4 address for its current SSM connectivity path.
+- RDS PostgreSQL remains private and Single-AZ. ShopSphere is still a static frontend; backend integration with RDS has not been demonstrated.
+- S3 bucket `shopsphere-storage-123564` remains private with versioning enabled and dedicated EC2 IAM roles/policies.
 
-## Next learning objective — Lab 14
-EC2-to-S3 File Backup and Cross-AZ Recovery:
-- Use Server A's IAM role to back up selected files to the existing private S3 bucket.
-- Use Server B's IAM role to retrieve and restore files in the other AZ.
-- Inspect/adjust least-privilege IAM policies only after explaining required permissions and obtaining approval for changes.
-- Validate file integrity with checksums and simulate recovery without relying on Server A.
-- Explain that S3 object access is regional and not constrained by EBS AZ placement.
+## Known gaps and caveats
+- Lab 11 successful Server A GetObject from `shopsphere/` remains unverified; Server A has since been terminated. Do not describe that test as passed.
+- Lab 12 exact cleanup of every version/delete marker was not independently verified.
+- Lab 13 cleanup was reported complete, but the old test resource IDs were not independently rechecked during this session.
+- The ALB, RDS, EC2, EBS, public IPv4 addresses, CloudWatch, S3, and other retained services may continue to incur charges.
+- A snapshot of a running server may be crash-consistent rather than application-consistent. The Lab 15 workload was a static Nginx container, not a transactional database.
+- AMIs do not preserve instance networking, IAM role, Security Groups, or public-IP configuration; these must be selected separately at launch.
+
+## Next session
+Review `.ai/LEARNING_ROADMAP.md`, `.ai/STATE.md`, and `.ai/TODO.md`; propose one logical next lab and explain cost/dependencies before any AWS change. Do not assume the next lab until the user approves.
 
 ## Operating constraints
-- AWS infrastructure deployment remains Console-first; use EC2 shell commands for OS work and validation.
-- Teach one manageable step at a time and wait for evidence.
-- Explain potential costs, security implications, and cleanup before billable changes; obtain explicit approval.
+- AWS infrastructure deployment remains Console-first; use commands inside EC2 for OS/application work and validation.
+- Explain costs, security implications, and cleanup before potentially billable changes; obtain explicit approval.
 - Never commit credentials, passwords, tokens, private keys, or sensitive logs.
-- CloudFront and WAF remain postponed; Global Accelerator follows multi-Region foundations.
 - Update repository files only when explicitly authorized.

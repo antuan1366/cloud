@@ -81,3 +81,13 @@
 - Added prerequisites, staged exercises, acceptance criteria, evidence requirements, and cost gates.
 - Clarified that standard CPU/network metrics differ from guest RAM/disk metrics, and alarms differ from periodic reports.
 - No AWS resources were created or changed.
+
+
+## 2026-12-29 — Completed Lab 15 EC2 replacement using an AMI
+- Added `labs/15-ec2-replacement-with-ami-across-az.md` documenting the snapshot/AMI workflow, Server C launch, SSM connectivity troubleshooting, Docker/HTTP validation, ALB health, Server A replacement, and cleanup.
+- Updated STATE, SESSION, LEARNING_ROADMAP, and TODO to record Labs 14–15 and the current B/C application tier.
+- Recorded that the first Server C launch had no Public IPv4 address and could not register with SSM because the VPC has no NAT Gateway or SSM VPC endpoints; recreating it with Auto-assign Public IP enabled restored SSM access.
+- Recorded that Server C became Healthy in `shopsphere-tg` and the user confirmed the ShopSphere site worked through the ALB before Server A was terminated.
+- Recorded user-confirmed deletion of the temporary Lab 15 AMI and snapshot.
+- Noted that Lab 14 is completed in hands-on work but still lacks its dedicated lab document.
+- No AWS resources were created, modified, or deleted by this documentation update.

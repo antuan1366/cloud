@@ -1,6 +1,6 @@
 # AWS Learning Roadmap — ShopSphere
 
-Last updated: 2026-12-29
+Last updated: 2027-01-01
 Status: Active, evolving hands-on curriculum. This roadmap separates verified implementation, partially completed work, and future scenarios. It supersedes the stale fixed six-day sequence and earlier assumptions that the custom-VPC environment had not yet been deployed.
 
 ## Learning principles
@@ -43,7 +43,9 @@ Region: `eu-north-1` (Europe/Stockholm).
 - S3 bucket `shopsphere-storage-123564` is private. Lab 11 added separate IAM roles: `shopsphere-server-a-role` and `shopsphere-server-b-role`, each retaining `AmazonSSMManagedInstanceCore` and receiving a different S3 policy.
 - Server A is intended for read-only access to `shopsphere/`; Server B is intended for backup writes/listing under `shopsphere-backups/`. No NAT Gateway or SSM VPC endpoints are deployed.
 - Application instances are currently in public subnets as a transitional learning design. The ALB is the intended public entry point; app inbound HTTP is restricted to the ALB security group. SSM administration works.
-- The ALB continues to incur charges while provisioned, even when application traffic is low. RDS, EC2/EBS, public IPv4, CloudWatch, snapshots, and future storage/backup services may also incur ongoing charges.
+- Dedicated EC2 Security Groups are now used: `shopsphere-server-b-sg` for Server B and `shopsphere-server-c-sg` for Server C. Both allow HTTP/80 from `shopsphere-alb-sg`; old `shopsphere-app-sg` and `shopsphere-web-sg` resources were retained but detached from the instances.
+- Lab 16 created regional EFS `shopsphere-efs` (`fs-063c1a55c047da055`) with Standard storage, Bursting throughput, encryption at rest, and mount targets in both application AZs. Server B and Server C mounted it using NFSv4.1 and successfully shared a file bidirectionally. EFS cleanup is pending.
+- The ALB continues to incur charges while provisioned, even when application traffic is low. RDS, EC2/EBS, public IPv4, CloudWatch, EFS storage/mount targets, snapshots, and data transfer may also incur ongoing charges.
 - Do not infer that the application uses RDS or S3 simply because the resources exist. No application backend/database integration has been demonstrated.
 
 ## Part 2 — Current progress and next scenario
@@ -67,7 +69,7 @@ Lab record: [labs/15-ec2-replacement-with-ami-across-az.md](../labs/15-ec2-repla
 
 ## Current next learning objective
 
-**Lab 16 — Amazon EFS and NFS Shared Storage.** Introduce shared file storage so Server B and Server C can access the same files across Availability Zones. Inspect current network, instance, and security-group configuration first; explain EFS storage and throughput costs, mount-target costs, and cleanup before creating resources.
+**Lab 16 — Amazon EFS and NFS Shared Storage: completed.** Server B and Server C mounted the same regional EFS filesystem using NFSv4.1 and demonstrated shared read/write access across Availability Zones. The lab record is [labs/16-efs-and-nfs-shared-storage.md](../labs/16-efs-and-nfs-shared-storage.md). EFS deletion and unmount cleanup remain pending; complete cleanup before starting the next lab.
 
 ## Part 3 — Long-term scenario catalogue
 
@@ -79,7 +81,7 @@ These are planned learning scenarios drawn from the repository's existing course
 13. **EBS Snapshot and EC2 Recovery** — snapshot a non-root test volume, create a replacement volume, attach and validate data; compare snapshot recovery with AMI-based instance recovery and discuss application consistency.
 14. **EC2-to-S3 File Backup and Cross-AZ Recovery** — back up selected files from Server A to the existing private S3 bucket using its EC2 IAM role, then retrieve and restore them on Server B in another AZ; validate checksums and least-privilege access.
 15. **EC2 Replacement Using an AMI Across Availability Zones** — snapshot Server B's root volume, create an AMI, launch a replacement in another AZ, configure instance-level networking/IAM separately, validate SSM and application health, replace an ALB target safely, and clean up temporary recovery artifacts.
-16. **Amazon EFS and NFS Shared Storage** — mount EFS from multiple EC2 instances, understand NFS and mount targets/security groups, test shared file access, and distinguish shared storage from backup.
+16. **Amazon EFS and NFS Shared Storage — Completed.** Regional EFS was mounted from Server B and Server C using NFSv4.1; bidirectional shared file access was verified. Cleanup remains pending.
 17. **AWS Backup Centralized Protection** — backup plans, backup vaults, recovery points, retention, supported-resource coverage, restore jobs, and evidence of restore testing. Compare native service backups with AWS Backup.
 
 ### Identity, security, audit, and operations
@@ -119,7 +121,7 @@ The catalogue intentionally contains more than 30 scenarios because the course i
 
 ## Part 4 — Sequencing decisions
 
-- Labs 11–15 have been completed in hands-on work, with the limitations recorded above. Lab 14 demonstrated S3 file backup and cross-AZ restore; Lab 15 demonstrated AMI-based EC2 replacement across AZs.
+- Labs 11–16 have been completed in hands-on work, with the limitations recorded above. Lab 14 demonstrated S3 file backup and cross-AZ restore; Lab 15 demonstrated AMI-based EC2 replacement across AZs; Lab 16 demonstrated shared EFS access across AZs. Lab 16 cleanup is still pending.
 - EFS and AWS Backup remain separate later storage/protection patterns; object storage, block storage, and shared file systems have different access and recovery semantics.
 - CloudTrail, Secrets Manager, private subnet architecture, and operations follow as security/operational foundations.
 - CloudFront and WAF are postponed until the ALB origin, application traffic, and DNS/HTTPS concepts are established.

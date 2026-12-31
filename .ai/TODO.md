@@ -1,6 +1,6 @@
 > **Active sequence:** Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere learning order. The older P1–P8 backlog below is historical context and may contain superseded architecture/timing. Do not follow it where it conflicts with the active roadmap or the user's latest decisions.
 
-## Current ShopSphere progress — 2026-12-29
+## Current ShopSphere progress — 2027-01-01
 
 The P1–P8 checklist below is a legacy proposal and is not the active execution plan. Use `LEARNING_ROADMAP.md` and `STATE.md` for current verified progress.
 
@@ -17,6 +17,7 @@ The P1–P8 checklist below is a legacy proposal and is not the active execution
 - [x] Lab 13: EBS Snapshot and EC2 Recovery — recovery validated; user later reported cleanup complete (exact old resource IDs not independently rechecked in this session).
 - [x] Lab 14: EC2-to-S3 File Backup and Cross-AZ Recovery — Server A uploaded to private S3; Server B restored the archive and validated file hashes. Dedicated lab record still needs backfilling.
 - [x] Lab 15: EC2 Replacement Using an AMI Across Availability Zones — Server C launched from Server B's root-volume AMI, connected through SSM, passed Docker/local HTTP checks, became Healthy behind ALB, and replaced Server A. Temporary AMI and snapshot were deleted.
+- [x] Lab 16: Amazon EFS and NFS Shared Storage — regional EFS mounted on Server B and Server C with NFSv4.1; shared read/write test passed. EFS cleanup remains pending.
 - [ ] Backfill dedicated 20–40-line documentation for Lab 14.
 
 # Task Backlog

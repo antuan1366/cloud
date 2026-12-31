@@ -1,7 +1,7 @@
 # Current State
 
-Last updated: 2026-12-29  
-Status: Labs 1–3 and 5–15 completed in hands-on work; Lab 4 inspection completed with hardening deferred. Lab 11 has one explicitly unverified Server A GetObject success test. Lab 15 replacement and temporary AMI/snapshot cleanup were completed.
+Last updated: 2027-01-01  
+Status: Labs 1–3 and 5–16 completed in hands-on work; Lab 4 inspection completed with hardening deferred. Lab 11 has one explicitly unverified Server A GetObject success test. Lab 15 replacement and temporary AMI/snapshot cleanup were completed.
 
 ## Active roadmap
 Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere sequence. The old fixed six-day plan and earlier session handoffs are historical context only.
@@ -22,6 +22,7 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - Lab 13: `labs/13-ebs-snapshot-and-ec2-recovery.md` — EBS snapshot recovery verified; cleanup status was later reported complete by the user, but the exact old resource IDs were not independently rechecked in this session.
 - Lab 14: EC2-to-S3 file backup and cross-AZ recovery — completed in hands-on work; a dedicated record has not yet been added to the repository.
 - Lab 15: `labs/15-ec2-replacement-with-ami-across-az.md` — replaced Server A with Server C using an AMI created from Server B's root-volume snapshot; SSM, Docker, ALB health, and site access verified; temporary AMI/snapshot cleaned up.
+- Lab 16: `labs/16-efs-and-nfs-shared-storage.md` — regional EFS mounted from Server B and Server C using NFSv4.1; shared read/write test passed; EFS cleanup pending.
 
 ## Current AWS environment
 - Region: `eu-north-1` (Stockholm).
@@ -29,6 +30,8 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - Public app subnets: `shopsphere-public-a` (`10.20.1.0/24`, eu-north-1a) and `shopsphere-b` (`10.20.2.0/24`, eu-north-1b).
 - Private DB subnets: `shopsphere-db-private-a` (`10.20.21.0/24`) and `shopsphere-db-private-b` (`10.20.22.0/24`).
 - Server B in `eu-north-1b` and Server C in `eu-north-1a` run the ShopSphere Docker/Nginx static frontend and are registered in `shopsphere-tg` behind `shopsphere-alb`. Original Server A was terminated after Server C became healthy.
+- Dedicated EC2 security groups: Server B `shopsphere-server-b-sg` (`sg-0914daea84d9f343b`); Server C `shopsphere-server-c-sg` (`sg-0d2da70ec9d68d77e`). Both allow HTTP/80 from `shopsphere-alb-sg` (`sg-0f5fa8f531604da91`). Old `shopsphere-app-sg` and `shopsphere-web-sg` resources were retained by user choice.
+- Lab 16 EFS: `shopsphere-efs`, filesystem `fs-063c1a55c047da055`, Regional Standard/Bursting, encrypted at rest; mount targets in `eu-north-1a` and `eu-north-1b`. EFS SG `shopsphere-efs-sg` (`sg-0f9403c1793064964`) allows NFS TCP/2049 from old and new app SGs pending cleanup.
 - ALB HTTP:80 redirects to HTTPS:443; HTTPS forwards to the target group using an imported self-signed certificate. ALB-to-target traffic is HTTP.
 - RDS PostgreSQL is private and Single-AZ. Its subnet group spans two AZs, but the database is not Multi-AZ.
 - Private S3 bucket: `shopsphere-storage-123564`, Block Public Access enabled, ACLs disabled, SSE-S3 default encryption.
@@ -39,7 +42,7 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 ## Verified limitations and open checks
 - ShopSphere remains a static frontend; no application backend integration with RDS has been demonstrated.
 - RDS is Single-AZ; two EC2 targets do not make the database highly available.
-- The ALB incurs ongoing charges while provisioned. EC2, EBS, RDS, public IPv4, CloudWatch, S3 storage/requests, and data transfer may also incur charges.
+- The ALB incurs ongoing charges while provisioned. EC2, EBS, RDS, public IPv4, CloudWatch, S3 storage/requests, EFS storage/mount targets, and data transfer may also incur charges.
 - Lab 8 SNS subscription is confirmed, but an email from a real alarm transition has not been tested.
 - Lab 11 Server A successful `GetObject` from `shopsphere/` has not been tested. Server A's list permission succeeded; the attempted backup-object read was denied as expected.
 
@@ -50,7 +53,7 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - User confirmed the final target group and volume cleanup checks were clear.
 
 ## Next action
-Begin Lab 16 — Amazon EFS and NFS Shared Storage. Start with read-only inspection; explain file-system and mount-target costs and obtain explicit approval before creating resources.
+Complete Lab 16 cleanup: unmount EFS on Server B and Server C, optionally remove the test file, delete the EFS filesystem (which removes its mount targets), and verify deletion. Retain the EC2, ALB, RDS, and existing Security Group resources.
 
 ## Operating rules
 - AWS infrastructure is Console-first in this iteration; do not use Terraform/AWS CLI to deploy infrastructure.

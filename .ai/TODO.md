@@ -17,8 +17,11 @@ The P1–P8 checklist below is a legacy proposal and is not the active execution
 - [x] Lab 13: EBS Snapshot and EC2 Recovery — recovery validated; user later reported cleanup complete (exact old resource IDs not independently rechecked in this session).
 - [x] Lab 14: EC2-to-S3 File Backup and Cross-AZ Recovery — Server A uploaded to private S3; Server B restored the archive and validated file hashes. Dedicated lab record still needs backfilling.
 - [x] Lab 15: EC2 Replacement Using an AMI Across Availability Zones — Server C launched from Server B's root-volume AMI, connected through SSM, passed Docker/local HTTP checks, became Healthy behind ALB, and replaced Server A. Temporary AMI and snapshot were deleted.
-- [x] Lab 16: Amazon EFS and NFS Shared Storage — regional EFS mounted on Server B and Server C with NFSv4.1; shared read/write test passed. EFS cleanup remains pending.
+- [x] Lab 16: Amazon EFS and NFS Shared Storage — regional EFS mounted on Server B and Server C with NFSv4.1; shared read/write test passed. User reports EFS deletion and client-side mount cleanup complete (not independently verified).
+- [~] Lab 17: AWS Backup Centralized Protection — on-demand EC2 backup and Recovery Point verified; restore blocked by IAM service-role setup. Deferred to end of course; user reports all Lab 17 configuration removed.
+- [ ] Lab 18: CloudTrail and Account Activity Auditing — next; begin with read-only Event History inspection.
 - [ ] Backfill dedicated 20–40-line documentation for Lab 14.
+- [ ] Revisit Lab 17 at the end of the course and complete restore validation using a dedicated AWS Backup service role.
 
 # Task Backlog
 

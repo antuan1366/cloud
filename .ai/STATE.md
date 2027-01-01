@@ -1,7 +1,7 @@
 # Current State
 
 Last updated: 2027-01-01  
-Status: Labs 1–3 and 5–16 completed in hands-on work; Lab 4 inspection completed with hardening deferred. Lab 11 has one explicitly unverified Server A GetObject success test. Lab 15 replacement and temporary AMI/snapshot cleanup were completed.
+Status: Labs 1–3 and 5–16 completed in hands-on work; Lab 4 inspection completed with hardening deferred. Lab 17 AWS Backup was attempted but deferred to the end of the course after an IAM restore-role blocker; the user reports removing all Lab 17 configuration. Lab 11 has one explicitly unverified Server A GetObject success test. Lab 15 replacement and temporary AMI/snapshot cleanup were completed.
 
 ## Active roadmap
 Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere sequence. The old fixed six-day plan and earlier session handoffs are historical context only.
@@ -22,7 +22,9 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - Lab 13: `labs/13-ebs-snapshot-and-ec2-recovery.md` — EBS snapshot recovery verified; cleanup status was later reported complete by the user, but the exact old resource IDs were not independently rechecked in this session.
 - Lab 14: EC2-to-S3 file backup and cross-AZ recovery — completed in hands-on work; a dedicated record has not yet been added to the repository.
 - Lab 15: `labs/15-ec2-replacement-with-ami-across-az.md` — replaced Server A with Server C using an AMI created from Server B's root-volume snapshot; SSM, Docker, ALB health, and site access verified; temporary AMI/snapshot cleaned up.
-- Lab 16: `labs/16-efs-and-nfs-shared-storage.md` — regional EFS mounted from Server B and Server C using NFSv4.1; shared read/write test passed; EFS cleanup pending.
+- Lab 16: `labs/16-efs-and-nfs-shared-storage.md` — regional EFS mounted from Server B and Server C using NFSv4.1; shared read/write test passed; user reports filesystem deletion and client-side mount cleanup complete (not independently verified).
+- Lab 17: Deferred to the end of the course. On-demand EC2 backup and recovery point were created/verified, but restore was blocked by AWS Backup IAM role creation/assumption. User reports removing all Lab 17 configuration; no restore was validated.
+- Lab 18: Next — CloudTrail and Account Activity Auditing; begin with read-only Event History inspection.
 
 ## Current AWS environment
 - Region: `eu-north-1` (Stockholm).
@@ -31,7 +33,7 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - Private DB subnets: `shopsphere-db-private-a` (`10.20.21.0/24`) and `shopsphere-db-private-b` (`10.20.22.0/24`).
 - Server B in `eu-north-1b` and Server C in `eu-north-1a` run the ShopSphere Docker/Nginx static frontend and are registered in `shopsphere-tg` behind `shopsphere-alb`. Original Server A was terminated after Server C became healthy.
 - Dedicated EC2 security groups: Server B `shopsphere-server-b-sg` (`sg-0914daea84d9f343b`); Server C `shopsphere-server-c-sg` (`sg-0d2da70ec9d68d77e`). Both allow HTTP/80 from `shopsphere-alb-sg` (`sg-0f5fa8f531604da91`). Old `shopsphere-app-sg` and `shopsphere-web-sg` resources were retained by user choice.
-- Lab 16 EFS: `shopsphere-efs`, filesystem `fs-063c1a55c047da055`, Regional Standard/Bursting, encrypted at rest; mount targets in `eu-north-1a` and `eu-north-1b`. EFS SG `shopsphere-efs-sg` (`sg-0f9403c1793064964`) allows NFS TCP/2049 from old and new app SGs pending cleanup.
+- Lab 16 EFS: `shopsphere-efs`, filesystem `fs-063c1a55c047da055`, Regional Standard/Bursting, encrypted at rest; mount targets in `eu-north-1a` and `eu-north-1b`. The user reports the filesystem was deleted and client-side mounts cleaned up; historical EFS SG `shopsphere-efs-sg` (`sg-0f9403c1793064964`) and its rules were not independently checked.
 - ALB HTTP:80 redirects to HTTPS:443; HTTPS forwards to the target group using an imported self-signed certificate. ALB-to-target traffic is HTTP.
 - RDS PostgreSQL is private and Single-AZ. Its subnet group spans two AZs, but the database is not Multi-AZ.
 - Private S3 bucket: `shopsphere-storage-123564`, Block Public Access enabled, ACLs disabled, SSE-S3 default encryption.
@@ -53,7 +55,7 @@ Follow [.ai/LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) for the current ShopSphere
 - User confirmed the final target group and volume cleanup checks were clear.
 
 ## Next action
-Complete Lab 16 cleanup: unmount EFS on Server B and Server C, optionally remove the test file, delete the EFS filesystem (which removes its mount targets), and verify deletion. Retain the EC2, ALB, RDS, and existing Security Group resources.
+Begin Lab 18 — CloudTrail and Account Activity Auditing with read-only Event History inspection. Lab 17 AWS Backup is deferred to the end of the course. Retain existing ShopSphere EC2, ALB, RDS, and Security Group resources.
 
 ## Operating rules
 - AWS infrastructure is Console-first in this iteration; do not use Terraform/AWS CLI to deploy infrastructure.

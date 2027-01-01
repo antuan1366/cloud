@@ -44,7 +44,7 @@ Region: `eu-north-1` (Europe/Stockholm).
 - Server A is intended for read-only access to `shopsphere/`; Server B is intended for backup writes/listing under `shopsphere-backups/`. No NAT Gateway or SSM VPC endpoints are deployed.
 - Application instances are currently in public subnets as a transitional learning design. The ALB is the intended public entry point; app inbound HTTP is restricted to the ALB security group. SSM administration works.
 - Dedicated EC2 Security Groups are now used: `shopsphere-server-b-sg` for Server B and `shopsphere-server-c-sg` for Server C. Both allow HTTP/80 from `shopsphere-alb-sg`; old `shopsphere-app-sg` and `shopsphere-web-sg` resources were retained but detached from the instances.
-- Lab 16 created regional EFS `shopsphere-efs` (`fs-063c1a55c047da055`) with Standard storage, Bursting throughput, encryption at rest, and mount targets in both application AZs. Server B and Server C mounted it using NFSv4.1 and successfully shared a file bidirectionally. EFS cleanup is pending.
+- Lab 16 created regional EFS `shopsphere-efs` (`fs-063c1a55c047da055`) with Standard storage, Bursting throughput, encryption at rest, and mount targets in both application AZs. Server B and Server C mounted it using NFSv4.1 and successfully shared a file bidirectionally. The user reported deleting the EFS filesystem and completing client-side mount cleanup; deletion was not independently verified.
 - The ALB continues to incur charges while provisioned, even when application traffic is low. RDS, EC2/EBS, public IPv4, CloudWatch, EFS storage/mount targets, snapshots, and data transfer may also incur ongoing charges.
 - Do not infer that the application uses RDS or S3 simply because the resources exist. No application backend/database integration has been demonstrated.
 
@@ -69,7 +69,9 @@ Lab record: [labs/15-ec2-replacement-with-ami-across-az.md](../labs/15-ec2-repla
 
 ## Current next learning objective
 
-**Lab 16 — Amazon EFS and NFS Shared Storage: completed.** Server B and Server C mounted the same regional EFS filesystem using NFSv4.1 and demonstrated shared read/write access across Availability Zones. The lab record is [labs/16-efs-and-nfs-shared-storage.md](../labs/16-efs-and-nfs-shared-storage.md). EFS deletion and unmount cleanup remain pending; complete cleanup before starting the next lab.
+**Lab 17 — AWS Backup Centralized Protection: deferred to the end of the course.** A Backup Vault, Backup Plan, resource assignment, and on-demand EC2 backup were created for Server C. The backup job completed and a Recovery Point was visible. Restore was not completed because the IAM role setup failed: AWS Backup could not use the selected EC2 instance roles, and the console could not automatically create the required role. The user reports removing all Lab 17 configuration. No successful restore was demonstrated. Revisit this lab at the end of the course with a dedicated AWS Backup service role and a fresh permissions review.
+
+**Next: Lab 18 — CloudTrail and Account Activity Auditing.** Start with read-only inspection of Event History; do not create a trail or enable paid event types until costs and retention are reviewed and the user approves.
 
 ## Part 3 — Long-term scenario catalogue
 
@@ -82,11 +84,11 @@ These are planned learning scenarios drawn from the repository's existing course
 14. **EC2-to-S3 File Backup and Cross-AZ Recovery** — back up selected files from Server A to the existing private S3 bucket using its EC2 IAM role, then retrieve and restore them on Server B in another AZ; validate checksums and least-privilege access.
 15. **EC2 Replacement Using an AMI Across Availability Zones** — snapshot Server B's root volume, create an AMI, launch a replacement in another AZ, configure instance-level networking/IAM separately, validate SSM and application health, replace an ALB target safely, and clean up temporary recovery artifacts.
 16. **Amazon EFS and NFS Shared Storage — Completed.** Regional EFS was mounted from Server B and Server C using NFSv4.1; bidirectional shared file access was verified. Cleanup remains pending.
-17. **AWS Backup Centralized Protection** — backup plans, backup vaults, recovery points, retention, supported-resource coverage, restore jobs, and evidence of restore testing. Compare native service backups with AWS Backup.
+17. **AWS Backup Centralized Protection — Deferred to course end.** Initial backup creation and recovery-point inspection succeeded, but EC2 restore was blocked by IAM role creation/assumption permissions. User reports deleting all Lab 17 configuration. Revisit with a dedicated AWS Backup service role and complete restore validation.
 
 ### Identity, security, audit, and operations
 
-18. **CloudTrail and Account Activity Auditing** — inspect Event History, understand management versus data events, identify who changed a resource, and assess trail storage/retention costs.
+18. **CloudTrail and Account Activity Auditing — Next.** Inspect Event History, understand management versus data events, identify who changed a resource, and assess trail storage/retention costs. Begin read-only; review costs before creating a trail or enabling data events.
 19. **Secrets Manager and Application Secrets** — move a lab database secret out of source/configuration files, grant least-privilege retrieval, discuss rotation support and service costs.
 20. **Systems Manager Operations and Patch Management** — Session Manager, inventory, patch baselines, maintenance windows, and operational controls for Linux/Windows instances.
 21. **CloudWatch Agent and Host-Level Monitoring** — collect memory, filesystem, and application logs; compare guest metrics with native EC2 metrics; extend the existing dashboard and validate alarm dimensions.
@@ -122,7 +124,7 @@ The catalogue intentionally contains more than 30 scenarios because the course i
 ## Part 4 — Sequencing decisions
 
 - Labs 11–16 have been completed in hands-on work, with the limitations recorded above. Lab 14 demonstrated S3 file backup and cross-AZ restore; Lab 15 demonstrated AMI-based EC2 replacement across AZs; Lab 16 demonstrated shared EFS access across AZs. Lab 16 cleanup is still pending.
-- EFS and AWS Backup remain separate later storage/protection patterns; object storage, block storage, and shared file systems have different access and recovery semantics.
+- EFS and AWS Backup remain separate storage/protection patterns; object storage, block storage, and shared file systems have different access and recovery semantics. AWS Backup Lab 17 is deferred to the end of the course after an IAM-related restore blocker; its configuration was reportedly removed.
 - CloudTrail, Secrets Manager, private subnet architecture, and operations follow as security/operational foundations.
 - CloudFront and WAF are postponed until the ALB origin, application traffic, and DNS/HTTPS concepts are established.
 - Global Accelerator is postponed until multi-Region endpoints and disaster recovery are understood.
@@ -142,4 +144,4 @@ When explicitly authorized, add a dedicated `labs/NN-short-topic-name.md` file t
 
 ## Current next action
 
-Begin Lab 16 — Amazon EFS and NFS Shared Storage with a read-only inspection of the existing EC2 instances, VPC subnets, and Security Groups. Explain EFS costs and obtain explicit approval before creating a file system or mount targets.
+Begin Lab 18 — CloudTrail and Account Activity Auditing. Start with read-only Event History inspection in `eu-north-1`. Explain the difference between management events and data events, identify relevant ShopSphere changes, and review CloudTrail trail/storage costs before proposing any billable configuration. Lab 17 AWS Backup is deferred to the end of the course.

@@ -30,5 +30,6 @@
 - EFS is shared file storage, not a backup: deleting or corrupting a shared file affects all clients.
 - EFS uses NFS; Security Groups permit NFS TCP/2049 from the authorized EC2 security groups.
 - The dedicated per-instance SGs were attached while the old SGs were retained during validation; old SG resources were not deleted.
-- EFS storage, mount targets, and data transfer can incur charges. The EFS filesystem and mounts were still present at lab closeout; cleanup was pending.
-- Next: unmount EFS on both EC2 instances, remove the test file if desired, then delete the EFS filesystem and verify mount targets are removed. Do not remove retained EC2/ALB/RDS resources.
+- EFS storage, mount targets, and data transfer can incur charges while provisioned/in use.
+- After the lab, the user reported deleting the EFS filesystem and completing client-side unmount cleanup. The deletion and mount state were not independently verified.
+- The old Security Group resources were intentionally retained. Do not remove EC2, ALB, RDS, or retained Security Groups as part of this lab's cleanup.
